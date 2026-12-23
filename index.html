@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="logo.png">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Evita barre di scorrimento */
+            background-color: #0b4d1b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Canvas per la bandiera e la neve */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Box nero centrale */
+        .center-box {
+            position: relative;
+            z-index: 2;
+            background-color: rgba(0, 0, 0, 0.92);
+            padding: 40px 50px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 280px;
+            text-align: center;
+        }
+
+        /* Stile dei tasti */
+        .nav-btn {
+            display: block;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 14px 28px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: #1db954; /* Verde acceso al passaggio del mouse */
+            border-color: #1db954;
+            color: #000000;
+            font-weight: 600;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(29, 185, 84, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="center-box">
+        <a href="whoiam.html" class="nav-btn">Who I am</a>
+        <a href="developingart.html" class="nav-btn">Developing Art</a>
+        <a href="writing.html" class="nav-btn">Writing</a>
+        <a href="account.html" class="nav-btn">account</a>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let time = 0;
+
+        // Configurazione fiocchi di neve
+        const snowCount = 150;
+        const snowflakes = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Inizializzazione neve
+        function createSnowflake() {
+            return {
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 3 + 1,
+                speedY: Math.random() * 1.5 + 0.5,
+                speedX: (Math.random() - 0.5) * 1.2, // Spostamento laterale (sinistra/destra)
+                opacity: Math.random() * 0.7 + 0.3
+            };
+        }
+
+        for (let i = 0; i < snowCount; i++) {
+            snowflakes.push(createSnowflake());
+        }
+
+        // Disegna l'effetto della bandiera verde che sventola
+        function drawFlag() {
+            const sliceWidth = 10; // Larghezza delle strisce verticali per l'onda
+            for (let x = 0; x < width; x += sliceWidth) {
+                // Calcolo dell'onda sinusoidale combinata per movimento naturale
+                const wave1 = Math.sin(x * 0.008 + time * 0.04) * 0.5;
+                const wave2 = Math.sin(x * 0.015 - time * 0.02) * 0.5;
+                const combinedWave = (wave1 + wave2) / 2;
+
+                // Modifica luminosità del verde per simulare pieghe e ombre del tessuto
+                const greenValue = Math.floor(110 + combinedWave * 55);
+                const redValue = Math.floor(15 + combinedWave * 15);
+                const blueValue = Math.floor(35 + combinedWave * 20);
+
+                ctx.fillStyle = `rgb(${redValue}, ${greenValue}, ${blueValue})`;
+                ctx.fillRect(x, 0, sliceWidth + 1, height);
+            }
+
+            // Leggera ombra diagonale in movimento per maggiore tridimensionalità
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            const shift = (Math.sin(time * 0.015) + 1) / 2;
+            gradient.addColorStop(0, 'rgba(0, 0, 0, 0.25)');
+            gradient.addColorStop(shift, 'rgba(255, 255, 255, 0.08)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+        }
+
+        // Disegna e aggiorna la neve in loop
+        function drawSnow() {
+            for (let flake of snowflakes) {
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                ctx.fill();
+
+                // Movimento
+                flake.y += flake.speedY;
+                flake.x += flake.speedX + Math.sin(time * 0.02 + flake.radius) * 0.3;
+
+                // Loop continuo su tutti i lati
+                if (flake.y > height + 5) {
+                    flake.y = -5;
+                    flake.x = Math.random() * width;
+                }
+                if (flake.x > width + 5) {
+                    flake.x = -5;
+                } else if (flake.x < -5) {
+                    flake.x = width + 5;
+                }
+            }
+        }
+
+        function animate() {
+            time++;
+            ctx.clearRect(0, 0, width, height);
+            drawFlag();
+            drawSnow();
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
