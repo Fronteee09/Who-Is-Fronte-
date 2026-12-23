@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developing Art - Portfolio</title>
+    <link rel="icon" type="image/png" href="logo.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            min-height: 100%;
+            overflow-x: hidden;
+            background-color: #0b4d1b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .page-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 28px 20px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .black-box {
+            background-color: rgba(0, 0, 0, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .top-bar h1 {
+            font-size: 1.6rem;
+            letter-spacing: 0.5px;
+        }
+
+        .top-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            text-decoration: none;
+            color: #ffffff;
+            background-color: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background-color: #1db954;
+            border-color: #1db954;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn-danger:hover {
+            background-color: #e63946;
+            border-color: #e63946;
+            color: #ffffff;
+        }
+
+        .btn-warn:hover {
+            background-color: #f4a261;
+            border-color: #f4a261;
+            color: #000000;
+        }
+
+        .role-badge {
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #dcdcdc;
+        }
+
+        /* Form Editor */
+        .form-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .field input, .field select, .field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background-color: rgba(255, 255, 255, 0.07);
+            color: #ffffff;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .field select option {
+            background-color: #111111;
+            color: #ffffff;
+        }
+
+        .field input:focus, .field select:focus, .field textarea:focus {
+            border-color: #1db954;
+        }
+
+        .code-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 820px) {
+            .code-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .code-box textarea {
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+            min-height: 165px;
+            resize: vertical;
+            line-height: 1.4;
+        }
+
+        .editor-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .share-box {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            background: rgba(29, 185, 84, 0.12);
+            border: 1px solid rgba(29, 185, 84, 0.45);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.88rem;
+            word-break: break-all;
+        }
+
+        /* Anteprima */
+        .preview-frame {
+            width: 100%;
+            min-height: 320px;
+            background: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+        }
+
+        /* Griglia progetti */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 14px;
+        }
+
+        .project-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .project-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .project-meta {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .tag-public {
+            background: rgba(29, 185, 84, 0.25);
+            color: #7ef2a5;
+        }
+
+        .tag-link {
+            background: rgba(244, 162, 97, 0.25);
+            color: #ffd1a9;
+        }
+
+        .tag-off {
+            background: rgba(230, 57, 70, 0.25);
+            color: #ff9aa2;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.82rem;
+        }
+
+        .status-msg {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
+        .msg-ok { color: #1db954; }
+        .msg-err { color: #ff6b6b; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="page-container">
+        <!-- Intestazione -->
+        <div class="black-box top-bar">
+            <h1>Developing Art</h1>
+            <div class="top-actions">
+                <span id="auth-status" class="role-badge">Controllo accesso...</span>
+                <a href="account.html" class="btn">Account</a>
+                <a href="index.html" class="btn">← Home</a>
+            </div>
+        </div>
+
+        <!-- Visualizzatore singolo progetto (quando aperto tramite ?progetto=ID o cliccando "Apri") -->
+        <div id="viewer-section" class="black-box hidden">
+            <div class="top-bar" style="margin-bottom: 12px;">
+                <div>
+                    <h2 id="viewer-title">Progetto</h2>
+                    <small id="viewer-info" style="color: rgba(255,255,255,0.7);"></small>
+                </div>
+                <div class="top-actions">
+                    <button type="button" id="run-python-btn" class="btn btn-sm hidden">Esegui Python (Pyodide)</button>
+                    <button type="button" id="close-viewer-btn" class="btn btn-sm">Chiudi anteprima</button>
+                </div>
+            </div>
+            <iframe id="viewer-frame" class="preview-frame" sandbox="allow-scripts"></iframe>
+            <div id="python-output-box" class="hidden" style="margin-top: 12px;">
+                <label style="font-size: 0.85rem; color: #7ef2a5;">Codice / Output Python:</label>
+                <pre id="python-output" style="background:#111; padding:12px; border-radius:6px; margin-top:6px; overflow:auto; max-height:220px; font-size:0.85rem;"></pre>
+            </div>
+        </div>
+
+        <!-- Editor riservato solo ai due UID autorizzati -->
+        <div id="editor-section" class="black-box hidden">
+            <h2 style="margin-bottom: 14px;">Editor Progetti (HTML / CSS / JS / Python)</h2>
+
+            <form id="project-form">
+                <input type="hidden" id="editing-id">
+
+                <div class="form-row">
+                    <div class="field">
+                        <label for="proj-name">Nome del lavoro *</label>
+                        <input type="text" id="proj-name" placeholder="Es. Giochetto Rimbalzo" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="proj-visibility">Visibilità al salvataggio</label>
+                        <select id="proj-visibility">
+                            <option value="public">Pubblico (appare sotto)</option>
+                            <option value="link">Solo tramite link (non pubblico)</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="proj-enabled">Stato progetto</label>
+                        <select id="proj-enabled">
+                            <option value="true">Attivo (acceso)</option>
+                            <option value="false">Spento</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="code-grid">
+                    <div class="field code-box">
+                        <label for="code-html">HTML</label>
+                        <textarea id="code-html" placeholder="<h1>Ciao!</h1>"></textarea>
+                    </div>
+                    <div class="field code-box">
+                        <label for="code-css">CSS</label>
+                        <textarea id="code-css" placeholder="body { font-family: sans-serif; }"></textarea>
+                    </div>
+                    <div class="field code-box">
+                        <label for="code-js">JavaScript</label>
+                        <textarea id="code-js" placeholder="console.log('Pronto');"></textarea>
+                    </div>
+                    <div class="field code-box">
+                        <label for="code-python">Python (salvato e opzionalmente eseguibile via Pyodide)</label>
+                        <textarea id="code-python" placeholder="print('Ciao da Python!')"></textarea>
+                    </div>
+                </div>
+
+                <div class="editor-toolbar">
+                    <button type="submit" id="save-btn" class="btn">Salva progetto</button>
+                    <button type="button" id="publish-btn" class="btn">Salva e Pubblica</button>
+                    <button type="button" id="preview-draft-btn" class="btn">Anteprima live</button>
+                    <button type="button" id="reset-form-btn" class="btn">Nuovo / Pulisci</button>
+                </div>
+
+                <div id="status-msg" class="status-msg"></div>
+
+                <div id="share-link-box" class="share-box hidden">
+                    <div>
+                        <strong>Link diretto del progetto:</strong>
+                        <span id="share-link-url"></span>
+                    </div>
+                    <button type="button" id="copy-link-btn" class="btn btn-sm">Copia link</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Bacheca lavori pubblici (e gestibili dagli autori) -->
+        <div class="black-box">
+            <h2 id="board-title">Lavori Pubblici</h2>
+            <p id="board-subtitle" style="font-size: 0.9rem; color: rgba(255,255,255,0.7); margin-top: 4px;">
+                Tutti i progetti pubblicati disponibili nella galleria.
+            </p>
+            <div id="projects-list" class="projects-grid">
+                <p style="color: rgba(255,255,255,0.7);">Caricamento progetti...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sfondo animato: bandiera verde + neve in loop -->
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let time = 0;
+        const snowCount = 150;
+        const snowflakes = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = Math.max(window.innerHeight, document.documentElement.scrollHeight);
+        }
+
+        window.addEventListener('resize', resize);
+        new ResizeObserver(resize).observe(document.body);
+        resize();
+
+        function createSnowflake() {
+            return {
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 3 + 1,
+                speedY: Math.random() * 1.5 + 0.5,
+                speedX: (Math.random() - 0.5) * 1.2,
+                opacity: Math.random() * 0.7 + 0.3
+            };
+        }
+
+        for (let i = 0; i < snowCount; i++) {
+            snowflakes.push(createSnowflake());
+        }
+
+        function drawFlag() {
+            const sliceWidth = 10;
+            for (let x = 0; x < width; x += sliceWidth) {
+                const wave1 = Math.sin(x * 0.008 + time * 0.04) * 0.5;
+                const wave2 = Math.sin(x * 0.015 - time * 0.02) * 0.5;
+                const combinedWave = (wave1 + wave2) / 2;
+
+                const greenValue = Math.floor(110 + combinedWave * 55);
+                const redValue = Math.floor(15 + combinedWave * 15);
+                const blueValue = Math.floor(35 + combinedWave * 20);
+
+                ctx.fillStyle = `rgb(${redValue}, ${greenValue}, ${blueValue})`;
+                ctx.fillRect(x, 0, sliceWidth + 1, height);
+            }
+
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            const shift = (Math.sin(time * 0.015) + 1) / 2;
+            gradient.addColorStop(0, 'rgba(0, 0, 0, 0.25)');
+            gradient.addColorStop(shift, 'rgba(255, 255, 255, 0.08)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+        }
+
+        function drawSnow() {
+            for (let flake of snowflakes) {
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                ctx.fill();
+
+                flake.y += flake.speedY;
+                flake.x += flake.speedX + Math.sin(time * 0.02 + flake.radius) * 0.3;
+
+                if (flake.y > height + 5) {
+                    flake.y = -5;
+                    flake.x = Math.random() * width;
+                }
+                if (flake.x > width + 5) {
+                    flake.x = -5;
+                } else if (flake.x < -5) {
+                    flake.x = width + 5;
+                }
+            }
+        }
+
+        function animate() {
+            time++;
+            ctx.clearRect(0, 0, width, height);
+            drawFlag();
+            drawSnow();
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+
+    <!-- Firebase & Logica Developing Art -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            setDoc,
+            getDoc,
+            deleteDoc,
+            query,
+            where,
+            orderBy,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
+            authDomain: "pascal-b0d51.firebaseapp.com",
+            projectId: "pascal-b0d51",
+            storageBucket: "pascal-b0d51.firebasestorage.app",
+            messagingSenderId: "216010606072",
+            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
+            measurementId: "G-SCN8C392NJ"
+        };
+
+        const ALLOWED_UIDS = [
+            "CLO8jB3eFYcaN9S24K5esNhYYQj2",
+            "HVgGGmskwYfE2uv2tKxyl7PLWz52"
+        ];
+
+        const app = initializeApp(firebaseConfig);
+        getAnalytics(app);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const projectsCol = collection(db, "developingArtProjects");
+
+        // Elementi DOM
+        const authStatus = document.getElementById("auth-status");
+        const editorSection = document.getElementById("editor-section");
+        const projectForm = document.getElementById("project-form");
+        const editingIdInput = document.getElementById("editing-id");
+        const nameInput = document.getElementById("proj-name");
+        const visibilitySelect = document.getElementById("proj-visibility");
+        const enabledSelect = document.getElementById("proj-enabled");
+        const htmlInput = document.getElementById("code-html");
+        const cssInput = document.getElementById("code-css");
+        const jsInput = document.getElementById("code-js");
+        const pyInput = document.getElementById("code-python");
+        const publishBtn = document.getElementById("publish-btn");
+        const previewDraftBtn = document.getElementById("preview-draft-btn");
+        const resetFormBtn = document.getElementById("reset-form-btn");
+        const statusMsg = document.getElementById("status-msg");
+        const shareLinkBox = document.getElementById("share-link-box");
+        const shareLinkUrl = document.getElementById("share-link-url");
+        const copyLinkBtn = document.getElementById("copy-link-btn");
+
+        const viewerSection = document.getElementById("viewer-section");
+        const viewerTitle = document.getElementById("viewer-title");
+        const viewerInfo = document.getElementById("viewer-info");
+        const viewerFrame = document.getElementById("viewer-frame");
+        const closeViewerBtn = document.getElementById("close-viewer-btn");
+        const runPythonBtn = document.getElementById("run-python-btn");
+        const pythonOutputBox = document.getElementById("python-output-box");
+        const pythonOutput = document.getElementById("python-output");
+
+        const boardTitle = document.getElementById("board-title");
+        const boardSubtitle = document.getElementById("board-subtitle");
+        const projectsList = document.getElementById("projects-list");
+
+        let currentUser = null;
+        let isEditor = false;
+        let unsubscribeBoard = null;
+        let activePythonCode = "";
+        let pyodideInstance = null;
+
+        function setStatus(msg, isError = false) {
+            statusMsg.textContent = msg;
+            statusMsg.className = "status-msg " + (isError ? "msg-err" : "msg-ok");
+        }
+
+        function buildShareLink(projectId) {
+            const url = new URL(window.location.href);
+            url.searchParams.set("progetto", projectId);
+            return url.toString();
+        }
+
+        function showShareLink(projectId) {
+            const link = buildShareLink(projectId);
+            shareLinkUrl.textContent = link;
+            shareLinkBox.classList.remove("hidden");
+        }
+
+        copyLinkBtn.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(shareLinkUrl.textContent);
+                setStatus("Link copiato negli appunti.");
+            } catch {
+                setStatus("Copia manuale: " + shareLinkUrl.textContent);
+            }
+        });
+
+        function openProjectViewer(proj) {
+            viewerSection.classList.remove("hidden");
+            viewerTitle.textContent = proj.name || "Senza nome";
+            viewerInfo.textContent = `Visibilità: ${proj.visibility} • Stato: ${proj.enabled ? "Attivo" : "Spento"}`;
+
+            const srcDoc = `
+                <!DOCTYPE html>
+                <html>
+                <head><style>${proj.css || ""}</style></head>
+                <body>
+                    ${proj.html || ""}
+                    <script>
+                        try {
+                            ${proj.js || ""}
+                        } catch (err) {
+                            document.body.innerHTML += '<pre style="color:red;">Errore JS: ' + err.message + '</pre>';
+                        }
+                    <\/script>
+                </body>
+                </html>
+            `;
+            viewerFrame.srcdoc = srcDoc;
+
+            activePythonCode = (proj.python || "").trim();
+            if (activePythonCode) {
+                runPythonBtn.classList.remove("hidden");
+                pythonOutputBox.classList.remove("hidden");
+                pythonOutput.textContent = activePythonCode;
+            } else {
+                runPythonBtn.classList.add("hidden");
+                pythonOutputBox.classList.add("hidden");
+                pythonOutput.textContent = "";
+            }
+
+            viewerSection.scrollIntoView({ behavior: "smooth" });
+        }
+
+        closeViewerBtn.addEventListener("click", () => {
+            viewerSection.classList.add("hidden");
+            viewerFrame.srcdoc = "";
+        });
+
+        previewDraftBtn.addEventListener("click", () => {
+            openProjectViewer({
+                name: nameInput.value.trim() || "Anteprima bozza",
+                visibility: visibilitySelect.value,
+                enabled: enabledSelect.value === "true",
+                html: htmlInput.value,
+                css: cssInput.value,
+                js: jsInput.value,
+                python: pyInput.value
+            });
+        });
+
+        // Esecuzione opzionale Python tramite Pyodide
+        runPythonBtn.addEventListener("click", async () => {
+            if (!activePythonCode) return;
+            pythonOutput.textContent = "Caricamento Pyodide in corso...";
+            try {
+                if (!pyodideInstance && typeof window.loadPyodide !== "function") {
+                    await new Promise((resolve, reject) => {
+                        const s = document.createElement("script");
+                        s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js";
+                        s.onload = resolve;
+                        s.onerror = reject;
+                        document.head.appendChild(s);
+                    });
+                }
+                if (!pyodideInstance) {
+                    pyodideInstance = await window.loadPyodide();
+                }
+
+                let out = "";
+                pyodideInstance.setStdout({
+                    batched: (text) => { out += text + "\n"; }
+                });
+                const result = await pyodideInstance.runPythonAsync(activePythonCode);
+                if (result !== undefined && !out) {
+                    out = String(result);
+                }
+                pythonOutput.textContent = out || "(Eseguito senza output)";
+            } catch (err) {
+                pythonOutput.textContent = "Errore Python: " + err.message;
+            }
+        });
+
+        function resetForm() {
+            editingIdInput.value = "";
+            nameInput.value = "";
+            visibilitySelect.value = "public";
+            enabledSelect.value = "true";
+            htmlInput.value = "";
+            cssInput.value = "";
+            jsInput.value = "";
+            pyInput.value = "";
+            shareLinkBox.classList.add("hidden");
+            setStatus("");
+        }
+
+        resetFormBtn.addEventListener("click", resetForm);
+
+        async function saveProject(forcePublic = false) {
+            if (!isEditor || !currentUser) {
+                setStatus("Solo gli account autorizzati possono salvare progetti.", true);
+                return;
+            }
+
+            const name = nameInput.value.trim();
+            if (!name) {
+                setStatus("Inserisci un nome per il progetto.", true);
+                return;
+            }
+
+            const visibility = forcePublic ? "public" : visibilitySelect.value;
+            const enabled = enabledSelect.value === "true";
+            const existingId = editingIdInput.value.trim();
+
+            const payload = {
+                name,
+                visibility,
+                enabled,
+                html: htmlInput.value,
+                css: cssInput.value,
+                js: jsInput.value,
+                python: pyInput.value,
+                authorUid: currentUser.uid,
+                updatedAt: serverTimestamp()
+            };
+
+            try {
+                let docId = existingId;
+                if (existingId) {
+                    await setDoc(doc(db, "developingArtProjects", existingId), payload, { merge: true });
+                } else {
+                    payload.createdAt = serverTimestamp();
+                    const createdRef = await addDoc(projectsCol, payload);
+                    docId = createdRef.id;
+                    editingIdInput.value = docId;
+                }
+
+                if (forcePublic) {
+                    visibilitySelect.value = "public";
+                }
+
+                setStatus(
+                    visibility === "public"
+                        ? "Progetto salvato e pubblicato nella galleria!"
+                        : "Progetto salvato con link dedicato (non pubblicato in bacheca)."
+                );
+
+                if (visibility === "link") {
+                    showShareLink(docId);
+                } else {
+                    shareLinkBox.classList.add("hidden");
+                }
+            } catch (err) {
+                console.error(err);
+                setStatus("Errore nel salvataggio: " + err.message, true);
+            }
+        }
+
+        projectForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            saveProject(false);
+        });
+
+        publishBtn.addEventListener("click", () => {
+            saveProject(true);
+        });
+
+        function renderProjects(docs) {
+            projectsList.innerHTML = "";
+            if (!docs.length) {
+                projectsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Nessun progetto disponibile al momento.</p>';
+                return;
+            }
+
+            docs.forEach((item) => {
+                const card = document.createElement("div");
+                card.className = "project-card";
+
+                const visTag = item.visibility === "public"
+                    ? '<span class="tag tag-public">Pubblico</span>'
+                    : '<span class="tag tag-link">Solo Link</span>';
+
+                const stateTag = item.enabled
+                    ? '<span class="tag">Attivo</span>'
+                    : '<span class="tag tag-off">Spento</span>';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="project-title">${escapeHtml(item.name || "Senza nome")}</div>
+                        <div class="project-meta">
+                            ${visTag}
+                            ${stateTag}
+                        </div>
+                    </div>
+                    <div class="card-actions"></div>
+                `;
+
+                const actionsDiv = card.querySelector(".card-actions");
+
+                const openBtn = document.createElement("button");
+                openBtn.type = "button";
+                openBtn.className = "btn btn-sm";
+                openBtn.textContent = "Apri";
+                openBtn.addEventListener("click", () => openProjectViewer(item));
+                actionsDiv.appendChild(openBtn);
+
+                if (isEditor) {
+                    const editBtn = document.createElement("button");
+                    editBtn.type = "button";
+                    editBtn.className = "btn btn-sm";
+                    editBtn.textContent = "Modifica";
+                    editBtn.addEventListener("click", () => {
+                        editingIdInput.value = item.id;
+                        nameInput.value = item.name || "";
+                        visibilitySelect.value = item.visibility || "public";
+                        enabledSelect.value = String(Boolean(item.enabled));
+                        htmlInput.value = item.html || "";
+                        cssInput.value = item.css || "";
+                        jsInput.value = item.js || "";
+                        pyInput.value = item.python || "";
+                        if (item.visibility === "link") {
+                            showShareLink(item.id);
+                        } else {
+                            shareLinkBox.classList.add("hidden");
+                        }
+                        editorSection.scrollIntoView({ behavior: "smooth" });
+                    });
+                    actionsDiv.appendChild(editBtn);
+
+                    const linkBtn = document.createElement("button");
+                    linkBtn.type = "button";
+                    linkBtn.className = "btn btn-sm";
+                    linkBtn.textContent = "Link";
+                    linkBtn.addEventListener("click", async () => {
+                        const url = buildShareLink(item.id);
+                        try {
+                            await navigator.clipboard.writeText(url);
+                            setStatus("Link copiato: " + url);
+                        } catch {
+                            setStatus("Link: " + url);
+                        }
+                    });
+                    actionsDiv.appendChild(linkBtn);
+
+                    const toggleBtn = document.createElement("button");
+                    toggleBtn.type = "button";
+                    toggleBtn.className = "btn btn-sm btn-warn";
+                    toggleBtn.textContent = item.enabled ? "Spegni" : "Accendi";
+                    toggleBtn.addEventListener("click", async () => {
+                        try {
+                            await setDoc(doc(db, "developingArtProjects", item.id), {
+                                enabled: !item.enabled,
+                                updatedAt: serverTimestamp()
+                            }, { merge: true });
+                        } catch (err) {
+                            setStatus("Errore cambio stato: " + err.message, true);
+                        }
+                    });
+                    actionsDiv.appendChild(toggleBtn);
+
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn btn-sm btn-danger";
+                    delBtn.textContent = "Elimina";
+                    delBtn.addEventListener("click", async () => {
+                        if (!confirm(`Eliminare definitivamente "${item.name}"?`)) return;
+                        try {
+                            await deleteDoc(doc(db, "developingArtProjects", item.id));
+                            if (editingIdInput.value === item.id) {
+                                resetForm();
+                            }
+                        } catch (err) {
+                            setStatus("Errore eliminazione: " + err.message, true);
+                        }
+                    });
+                    actionsDiv.appendChild(delBtn);
+                }
+
+                projectsList.appendChild(card);
+            });
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function startBoardListener() {
+            if (unsubscribeBoard) unsubscribeBoard();
+
+            if (isEditor) {
+                boardTitle.textContent = "Tutti i Lavori (Gestione Autori)";
+                boardSubtitle.textContent = "Puoi vedere anche i progetti 'Solo Link' o 'Spenti', copiarne il link, spegnerli o eliminarli.";
+                const q = query(projectsCol, orderBy("updatedAt", "desc"));
+                unsubscribeBoard = onSnapshot(q, (snap) => {
+                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderProjects(list);
+                }, (err) => {
+                    console.error(err);
+                    projectsList.innerHTML = `<p class="msg-err">Errore caricamento: ${escapeHtml(err.message)}</p>`;
+                });
+            } else {
+                boardTitle.textContent = "Lavori Pubblici";
+                boardSubtitle.textContent = "Tutti i lavori pubblici e attivi.";
+                const q = query(
+                    projectsCol,
+                    where("visibility", "==", "public"),
+                    where("enabled", "==", true)
+                );
+                unsubscribeBoard = onSnapshot(q, (snap) => {
+                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderProjects(list);
+                }, (err) => {
+                    console.error(err);
+                    projectsList.innerHTML = `<p class="msg-err">Errore caricamento: ${escapeHtml(err.message)}</p>`;
+                });
+            }
+        }
+
+        // Controllo eventuale parametro ?progetto=ID nell'URL
+        async function checkSharedProjectParam() {
+            const params = new URLSearchParams(window.location.search);
+            const projId = params.get("progetto");
+            if (!projId) return;
+
+            try {
+                const snap = await getDoc(doc(db, "developingArtProjects", projId));
+                if (!snap.exists()) {
+                    setStatus("Il progetto richiesto non esiste o è stato eliminato.", true);
+                    return;
+                }
+                const data = { id: snap.id, ...snap.data() };
+                if (!data.enabled && !isEditor) {
+                    setStatus("Questo progetto è attualmente spento.", true);
+                    return;
+                }
+                openProjectViewer(data);
+            } catch (err) {
+                console.error(err);
+                setStatus("Impossibile aprire il link del progetto (spento, eliminato o non accessibile).", true);
+            }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            isEditor = Boolean(user && ALLOWED_UIDS.includes(user.uid));
+
+            if (!user) {
+                authStatus.textContent = "Ospite (solo visualizzazione pubblici)";
+                editorSection.classList.add("hidden");
+            } else if (isEditor) {
+                authStatus.textContent = `Autore abilitato (${user.displayName || user.uid.slice(0, 6)})`;
+                editorSection.classList.remove("hidden");
+            } else {
+                authStatus.textContent = `Account: ${user.displayName || user.email || "Utente"}`;
+                editorSection.classList.add("hidden");
+            }
+
+            startBoardListener();
+            await checkSharedProjectParam();
+        });
+    </script>
+</body>
+</html>
