@@ -21,6 +21,32 @@
             color: #ffffff;
         }
 
+        /* Modalità schermo intero senza tasti di uscita quando aperto via link diretto */
+        body.locked-fullscreen {
+            overflow: hidden;
+            background-color: #000000;
+        }
+
+        body.locked-fullscreen #bg-canvas,
+        body.locked-fullscreen .page-container {
+            display: none !important;
+        }
+
+        #kiosk-frame {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            border: none;
+            z-index: 9999;
+            background: #ffffff;
+        }
+
+        body.locked-fullscreen #kiosk-frame {
+            display: block;
+        }
+
         #bg-canvas {
             position: fixed;
             top: 0;
@@ -246,14 +272,9 @@
             background: rgba(255, 255, 255, 0.12);
         }
 
-        .tag-public {
+        .tag-published {
             background: rgba(29, 185, 84, 0.25);
             color: #7ef2a5;
-        }
-
-        .tag-link {
-            background: rgba(244, 162, 97, 0.25);
-            color: #ffd1a9;
         }
 
         .tag-off {
@@ -285,6 +306,7 @@
 </head>
 <body>
 
+    <iframe id="kiosk-frame" sandbox="allow-scripts"></iframe>
     <canvas id="bg-canvas"></canvas>
 
     <div class="page-container">
@@ -328,15 +350,15 @@
                     </div>
 
                     <div class="field">
-                        <label for="proj-visibility">Visibilità al salvataggio</label>
+                        <label for="proj-visibility">Modalità condivisione</label>
                         <select id="proj-visibility">
-                            <option value="public">Pubblico (appare sotto)</option>
-                            <option value="link">Solo tramite link (non pubblico)</option>
+                            <option value="link">Solo tramite link</option>
+                            <option value="public">Pubblicato (visibile solo ai 3 UID + link)</option>
                         </select>
                     </div>
 
                     <div class="field">
-                        <label for="proj-enabled">Stato progetto</label>
+                        <label for="proj-enabled">Stato del link</label>
                         <select id="proj-enabled">
                             <option value="true">Attivo (acceso)</option>
                             <option value="false">Spento</option>
@@ -365,7 +387,7 @@
 
                 <div class="editor-toolbar">
                     <button type="submit" id="save-btn" class="btn">Salva progetto</button>
-                    <button type="button" id="publish-btn" class="btn">Salva e Pubblica</button>
+                    <button type="button" id="publish-btn" class="btn">Pubblica</button>
                     <button type="button" id="preview-draft-btn" class="btn">Anteprima live</button>
                     <button type="button" id="reset-form-btn" class="btn">Nuovo / Pulisci</button>
                 </div>
@@ -374,7 +396,7 @@
 
                 <div id="share-link-box" class="share-box hidden">
                     <div>
-                        <strong>Link diretto del progetto:</strong>
+                        <strong>Link schermo intero del progetto:</strong>
                         <span id="share-link-url"></span>
                     </div>
                     <button type="button" id="copy-link-btn" class="btn btn-sm">Copia link</button>
@@ -382,10 +404,10 @@
             </form>
         </div>
 
-        <div class="black-box">
-            <h2 id="board-title">Lavori Pubblici</h2>
+        <div id="published-section" class="black-box hidden">
+            <h2 id="board-title">Lavori Pubblicati (Solo Autori)</h2>
             <p id="board-subtitle" style="font-size: 0.9rem; color: rgba(255,255,255,0.7); margin-top: 4px;">
-                Tutti i progetti pubblicati disponibili nella galleria.
+                Visibili solo ai tre account autorizzati. Chi ha il link può aprire l'opera a schermo intero.
             </p>
             <div id="projects-list" class="projects-grid">
                 <p style="color: rgba(255,255,255,0.7);">Caricamento progetti...</p>
@@ -496,7 +518,6 @@
             getDoc,
             deleteDoc,
             query,
-            where,
             orderBy,
             onSnapshot,
             serverTimestamp
@@ -524,8 +545,10 @@
         const db = getFirestore(app);
         const projectsCol = collection(db, "developingArtProjects");
 
+        const kioskFrame = document.getElementById("kiosk-frame");
         const authStatus = document.getElementById("auth-status");
         const editorSection = document.getElementById("editor-section");
+        const publishedSection = document.getElementById("published-section");
         const projectForm = document.getElementById("project-form");
         const editingIdInput = document.getElementById("editing-id");
         const nameInput = document.getElementById("proj-name");
@@ -552,8 +575,6 @@
         const pythonOutputBox = document.getElementById("python-output-box");
         const pythonOutput = document.getElementById("python-output");
 
-        const boardTitle = document.getElementById("board-title");
-        const boardSubtitle = document.getElementById("board-subtitle");
         const projectsList = document.getElementById("projects-list");
 
         let currentUser = null;
@@ -588,15 +609,15 @@
             }
         });
 
-        function openProjectViewer(proj) {
-            viewerSection.classList.remove("hidden");
-            viewerTitle.textContent = proj.name || "Senza nome";
-            viewerInfo.textContent = `Visibilità: ${proj.visibility} • Stato: ${proj.enabled ? "Attivo" : "Spento"}`;
-
-            const srcDoc = `
+        function buildArtworkHtml(proj) {
+            return `
                 <!DOCTYPE html>
                 <html>
-                <head><style>${proj.css || ""}</style></head>
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <style>${proj.css || ""}</style>
+                </head>
                 <body>
                     ${proj.html || ""}
                     <script>
@@ -609,7 +630,20 @@
                 </body>
                 </html>
             `;
-            viewerFrame.srcdoc = srcDoc;
+        }
+
+        // Schermo intero senza tasti di uscita quando si apre tramite ?progetto=ID
+        function openLockedFullscreen(proj) {
+            document.title = proj.name || "Opera";
+            document.body.classList.add("locked-fullscreen");
+            kioskFrame.srcdoc = buildArtworkHtml(proj);
+        }
+
+        function openProjectViewer(proj) {
+            viewerSection.classList.remove("hidden");
+            viewerTitle.textContent = proj.name || "Senza nome";
+            viewerInfo.textContent = `Stato: ${proj.enabled ? "Attivo" : "Spento"} • ${proj.visibility === "public" ? "Pubblicato (solo autori + link)" : "Solo link"}`;
+            viewerFrame.srcdoc = buildArtworkHtml(proj);
 
             activePythonCode = (proj.python || "").trim();
             if (activePythonCode) {
@@ -676,7 +710,7 @@
         function resetForm() {
             editingIdInput.value = "";
             nameInput.value = "";
-            visibilitySelect.value = "public";
+            visibilitySelect.value = "link";
             enabledSelect.value = "true";
             htmlInput.value = "";
             cssInput.value = "";
@@ -688,7 +722,7 @@
 
         resetFormBtn.addEventListener("click", resetForm);
 
-        async function saveProject(forcePublic = false) {
+        async function saveProject(markPublished = false) {
             if (!isEditor || !currentUser) {
                 setStatus("Solo gli account autorizzati possono salvare progetti.", true);
                 return;
@@ -700,7 +734,7 @@
                 return;
             }
 
-            const visibility = forcePublic ? "public" : visibilitySelect.value;
+            const visibility = markPublished ? "public" : visibilitySelect.value;
             const enabled = enabledSelect.value === "true";
             const existingId = editingIdInput.value.trim();
 
@@ -727,21 +761,17 @@
                     editingIdInput.value = docId;
                 }
 
-                if (forcePublic) {
+                if (markPublished) {
                     visibilitySelect.value = "public";
                 }
 
                 setStatus(
-                    visibility === "public"
-                        ? "Progetto salvato e pubblicato nella galleria!"
-                        : "Progetto salvato con link dedicato (non pubblicato in bacheca)."
+                    markPublished
+                        ? "Pubblicato nella tua sezione Pubblicati (visibile solo ai 3 UID e a chi ha il link)."
+                        : "Progetto salvato! Usa il link per aprirlo a schermo intero."
                 );
 
-                if (visibility === "link") {
-                    showShareLink(docId);
-                } else {
-                    shareLinkBox.classList.add("hidden");
-                }
+                showShareLink(docId);
             } catch (err) {
                 console.error(err);
                 setStatus("Errore nel salvataggio: " + err.message, true);
@@ -760,7 +790,7 @@
         function renderProjects(docs) {
             projectsList.innerHTML = "";
             if (!docs.length) {
-                projectsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Nessun progetto disponibile al momento.</p>';
+                projectsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Nessun progetto salvato al momento.</p>';
                 return;
             }
 
@@ -768,19 +798,19 @@
                 const card = document.createElement("div");
                 card.className = "project-card";
 
-                const visTag = item.visibility === "public"
-                    ? '<span class="tag tag-public">Pubblico</span>'
-                    : '<span class="tag tag-link">Solo Link</span>';
+                const pubTag = item.visibility === "public"
+                    ? '<span class="tag tag-published">Pubblicato (solo autori + link)</span>'
+                    : '<span class="tag">Solo Link</span>';
 
                 const stateTag = item.enabled
-                    ? '<span class="tag">Attivo</span>'
+                    ? '<span class="tag">Link Attivo</span>'
                     : '<span class="tag tag-off">Spento</span>';
 
                 card.innerHTML = `
                     <div>
                         <div class="project-title">${escapeHtml(item.name || "Senza nome")}</div>
                         <div class="project-meta">
-                            ${visTag}
+                            ${pubTag}
                             ${stateTag}
                         </div>
                     </div>
@@ -792,81 +822,75 @@
                 const openBtn = document.createElement("button");
                 openBtn.type = "button";
                 openBtn.className = "btn btn-sm";
-                openBtn.textContent = "Apri";
+                openBtn.textContent = "Anteprima";
                 openBtn.addEventListener("click", () => openProjectViewer(item));
                 actionsDiv.appendChild(openBtn);
 
-                if (isEditor) {
-                    const editBtn = document.createElement("button");
-                    editBtn.type = "button";
-                    editBtn.className = "btn btn-sm";
-                    editBtn.textContent = "Modifica";
-                    editBtn.addEventListener("click", () => {
-                        editingIdInput.value = item.id;
-                        nameInput.value = item.name || "";
-                        visibilitySelect.value = item.visibility || "public";
-                        enabledSelect.value = String(Boolean(item.enabled));
-                        htmlInput.value = item.html || "";
-                        cssInput.value = item.css || "";
-                        jsInput.value = item.js || "";
-                        pyInput.value = item.python || "";
-                        if (item.visibility === "link") {
-                            showShareLink(item.id);
-                        } else {
-                            shareLinkBox.classList.add("hidden");
-                        }
-                        editorSection.scrollIntoView({ behavior: "smooth" });
-                    });
-                    actionsDiv.appendChild(editBtn);
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "btn btn-sm";
+                editBtn.textContent = "Modifica";
+                editBtn.addEventListener("click", () => {
+                    editingIdInput.value = item.id;
+                    nameInput.value = item.name || "";
+                    visibilitySelect.value = item.visibility || "link";
+                    enabledSelect.value = String(Boolean(item.enabled));
+                    htmlInput.value = item.html || "";
+                    cssInput.value = item.css || "";
+                    jsInput.value = item.js || "";
+                    pyInput.value = item.python || "";
+                    showShareLink(item.id);
+                    editorSection.scrollIntoView({ behavior: "smooth" });
+                });
+                actionsDiv.appendChild(editBtn);
 
-                    const linkBtn = document.createElement("button");
-                    linkBtn.type = "button";
-                    linkBtn.className = "btn btn-sm";
-                    linkBtn.textContent = "Link";
-                    linkBtn.addEventListener("click", async () => {
-                        const url = buildShareLink(item.id);
-                        try {
-                            await navigator.clipboard.writeText(url);
-                            setStatus("Link copiato: " + url);
-                        } catch {
-                            setStatus("Link: " + url);
-                        }
-                    });
-                    actionsDiv.appendChild(linkBtn);
+                const linkBtn = document.createElement("button");
+                linkBtn.type = "button";
+                linkBtn.className = "btn btn-sm";
+                linkBtn.textContent = "Copia Link";
+                linkBtn.addEventListener("click", async () => {
+                    const url = buildShareLink(item.id);
+                    try {
+                        await navigator.clipboard.writeText(url);
+                        setStatus("Link schermo intero copiato: " + url);
+                    } catch {
+                        setStatus("Link: " + url);
+                    }
+                });
+                actionsDiv.appendChild(linkBtn);
 
-                    const toggleBtn = document.createElement("button");
-                    toggleBtn.type = "button";
-                    toggleBtn.className = "btn btn-sm btn-warn";
-                    toggleBtn.textContent = item.enabled ? "Spegni" : "Accendi";
-                    toggleBtn.addEventListener("click", async () => {
-                        try {
-                            await setDoc(doc(db, "developingArtProjects", item.id), {
-                                enabled: !item.enabled,
-                                updatedAt: serverTimestamp()
-                            }, { merge: true });
-                        } catch (err) {
-                            setStatus("Errore cambio stato: " + err.message, true);
-                        }
-                    });
-                    actionsDiv.appendChild(toggleBtn);
+                const toggleBtn = document.createElement("button");
+                toggleBtn.type = "button";
+                toggleBtn.className = "btn btn-sm btn-warn";
+                toggleBtn.textContent = item.enabled ? "Spegni" : "Accendi";
+                toggleBtn.addEventListener("click", async () => {
+                    try {
+                        await setDoc(doc(db, "developingArtProjects", item.id), {
+                            enabled: !item.enabled,
+                            updatedAt: serverTimestamp()
+                        }, { merge: true });
+                    } catch (err) {
+                        setStatus("Errore cambio stato: " + err.message, true);
+                    }
+                });
+                actionsDiv.appendChild(toggleBtn);
 
-                    const delBtn = document.createElement("button");
-                    delBtn.type = "button";
-                    delBtn.className = "btn btn-sm btn-danger";
-                    delBtn.textContent = "Elimina";
-                    delBtn.addEventListener("click", async () => {
-                        if (!confirm(`Eliminare definitivamente "${item.name}"?`)) return;
-                        try {
-                            await deleteDoc(doc(db, "developingArtProjects", item.id));
-                            if (editingIdInput.value === item.id) {
-                                resetForm();
-                            }
-                        } catch (err) {
-                            setStatus("Errore eliminazione: " + err.message, true);
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn btn-sm btn-danger";
+                delBtn.textContent = "Elimina";
+                delBtn.addEventListener("click", async () => {
+                    if (!confirm(`Eliminare definitivamente "${item.name}"?`)) return;
+                    try {
+                        await deleteDoc(doc(db, "developingArtProjects", item.id));
+                        if (editingIdInput.value === item.id) {
+                            resetForm();
                         }
-                    });
-                    actionsDiv.appendChild(delBtn);
-                }
+                    } catch (err) {
+                        setStatus("Errore eliminazione: " + err.message, true);
+                    }
+                });
+                actionsDiv.appendChild(delBtn);
 
                 projectsList.appendChild(card);
             });
@@ -881,35 +905,25 @@
         }
 
         function startBoardListener() {
-            if (unsubscribeBoard) unsubscribeBoard();
-
-            if (isEditor) {
-                boardTitle.textContent = "Tutti i Lavori (Gestione Autori)";
-                boardSubtitle.textContent = "Puoi vedere anche i progetti 'Solo Link' o 'Spenti', copiarne il link, spegnerli o eliminarli.";
-                const q = query(projectsCol, orderBy("updatedAt", "desc"));
-                unsubscribeBoard = onSnapshot(q, (snap) => {
-                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    renderProjects(list);
-                }, (err) => {
-                    console.error(err);
-                    projectsList.innerHTML = `<p class="msg-err">Errore caricamento: ${escapeHtml(err.message)}</p>`;
-                });
-            } else {
-                boardTitle.textContent = "Lavori Pubblici";
-                boardSubtitle.textContent = "Tutti i lavori pubblici e attivi.";
-                const q = query(
-                    projectsCol,
-                    where("visibility", "==", "public"),
-                    where("enabled", "==", true)
-                );
-                unsubscribeBoard = onSnapshot(q, (snap) => {
-                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    renderProjects(list);
-                }, (err) => {
-                    console.error(err);
-                    projectsList.innerHTML = `<p class="msg-err">Errore caricamento: ${escapeHtml(err.message)}</p>`;
-                });
+            if (unsubscribeBoard) {
+                unsubscribeBoard();
+                unsubscribeBoard = null;
             }
+
+            if (!isEditor) {
+                publishedSection.classList.add("hidden");
+                return;
+            }
+
+            publishedSection.classList.remove("hidden");
+            const q = query(projectsCol, orderBy("updatedAt", "desc"));
+            unsubscribeBoard = onSnapshot(q, (snap) => {
+                const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderProjects(list);
+            }, (err) => {
+                console.error(err);
+                projectsList.innerHTML = `<p class="msg-err">Errore caricamento: ${escapeHtml(err.message)}</p>`;
+            });
         }
 
         async function checkSharedProjectParam() {
@@ -925,13 +939,13 @@
                 }
                 const data = { id: snap.id, ...snap.data() };
                 if (!data.enabled && !isEditor) {
-                    setStatus("Questo progetto è attualmente spento.", true);
+                    setStatus("Questo link è attualmente spento.", true);
                     return;
                 }
-                openProjectViewer(data);
+                openLockedFullscreen(data);
             } catch (err) {
                 console.error(err);
-                setStatus("Impossibile aprire il link del progetto (spento, eliminato o non accessibile).", true);
+                setStatus("Impossibile aprire il progetto (spento, eliminato o non accessibile).", true);
             }
         }
 
@@ -940,7 +954,7 @@
             isEditor = Boolean(user && ALLOWED_UIDS.includes(user.uid));
 
             if (!user) {
-                authStatus.textContent = "Ospite (solo visualizzazione pubblici)";
+                authStatus.textContent = "Ospite (accesso solo tramite link diretto)";
                 editorSection.classList.add("hidden");
             } else if (isEditor) {
                 authStatus.textContent = `Autore abilitato (${user.displayName || user.uid.slice(0, 6)})`;
