@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Account - Portfolio</title>
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="logo.png">
+    <title>Portfolio</title>
+    <link rel="icon" type="image/jpeg" href="logofronte.jpeg">
 
     <style>
         * {
@@ -26,7 +25,6 @@
             color: #ffffff;
         }
 
-        /* Canvas per la bandiera e la neve */
         #bg-canvas {
             position: fixed;
             top: 0;
@@ -36,99 +34,41 @@
             z-index: 1;
         }
 
-        /* Box nero centrale */
         .center-box {
             position: relative;
             z-index: 2;
             background-color: rgba(0, 0, 0, 0.92);
-            padding: 36px 40px;
+            padding: 36px 50px 40px;
             border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.15);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            width: 340px;
-            max-width: 92vw;
+            gap: 16px;
+            min-width: 280px;
             text-align: center;
         }
 
-        h2 {
-            font-size: 1.5rem;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
+        .brand-logo {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 0 auto 4px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
         }
 
-        /* Switch Accedi / Registrati */
-        .tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 6px;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 8px;
-            background: transparent;
-            color: rgba(255, 255, 255, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.95rem;
-            transition: all 0.25s ease;
-        }
-
-        .tab-btn.active {
-            background-color: rgba(29, 185, 84, 0.2);
-            border-color: #1db954;
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        /* Campi di input */
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            text-align: left;
-            gap: 4px;
-        }
-
-        .input-group label {
-            font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.8);
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 6px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #ffffff;
-            font-size: 0.95rem;
-            outline: none;
-            transition: border-color 0.25s ease;
-        }
-
-        .input-group input:focus {
-            border-color: #1db954;
-        }
-
-        /* Pulsanti */
         .nav-btn {
             display: block;
-            width: 100%;
             text-decoration: none;
             color: #ffffff;
             background-color: transparent;
             border: 1px solid rgba(255, 255, 255, 0.4);
-            padding: 12px 24px;
+            padding: 14px 28px;
             border-radius: 6px;
-            font-size: 1rem;
+            font-size: 1.1rem;
             letter-spacing: 0.5px;
-            cursor: pointer;
             transition: all 0.3s ease;
-            margin-top: 4px;
         }
 
         .nav-btn:hover {
@@ -139,37 +79,6 @@
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(29, 185, 84, 0.4);
         }
-
-        .back-link {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.65);
-            text-decoration: none;
-            margin-top: 6px;
-            transition: color 0.2s;
-        }
-
-        .back-link:hover {
-            color: #1db954;
-        }
-
-        /* Messaggi di stato */
-        #status-msg {
-            font-size: 0.85rem;
-            min-height: 18px;
-        }
-        .msg-error { color: #ff6b6b; }
-        .msg-success { color: #1db954; }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Vista utente loggato */
-        #user-panel p {
-            font-size: 0.95rem;
-            color: rgba(255, 255, 255, 0.85);
-            margin-bottom: 12px;
-        }
     </style>
 </head>
 <body>
@@ -177,47 +86,13 @@
     <canvas id="bg-canvas"></canvas>
 
     <div class="center-box">
-        <h2>Account</h2>
-
-        <!-- Pannello Form (Login / Registrazione) -->
-        <div id="auth-panel">
-            <div class="tabs">
-                <button type="button" class="tab-btn active" id="tab-register">Registrati</button>
-                <button type="button" class="tab-btn" id="tab-login">Accedi</button>
-            </div>
-
-            <form id="auth-form">
-                <div class="input-group">
-                    <label for="nickname">Nickname *</label>
-                    <input type="text" id="nickname" placeholder="Es. Marco99" required>
-                </div>
-
-                <div class="input-group" id="email-group">
-                    <label for="email">Email (facoltativa)</label>
-                    <input type="email" id="email" placeholder="Es. nome@esempio.com">
-                </div>
-
-                <div class="input-group">
-                    <label for="password">Password *</label>
-                    <input type="password" id="password" placeholder="Minimo 6 caratteri" minlength="6" required>
-                </div>
-
-                <div id="status-msg"></div>
-
-                <button type="submit" class="nav-btn" id="submit-btn">Registrati</button>
-            </form>
-        </div>
-
-        <!-- Pannello Utente Loggato -->
-        <div id="user-panel" class="hidden">
-            <p>Ciao, <strong id="display-nickname">Utente</strong>!</p>
-            <button type="button" class="nav-btn" id="logout-btn">Esci</button>
-        </div>
-
-        <a href="index.html" class="back-link">← Torna alla Home</a>
+        <img src="logofronte.jpeg" alt="Logo" class="brand-logo">
+        <a href="whoiam.html" class="nav-btn">Who I am</a>
+        <a href="developingart.html" class="nav-btn">Developing Art</a>
+        <a href="writing.html" class="nav-btn">Writing</a>
+        <a href="account.html" class="nav-btn">account</a>
     </div>
 
-    <!-- Script animazione sfondo (identico a index.html) -->
     <script>
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
@@ -306,138 +181,6 @@
         }
 
         animate();
-    </script>
-
-    <!-- Script Firebase (Modulo ES con CDN) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-        import { 
-            getAuth, 
-            createUserWithEmailAndPassword, 
-            signInWithEmailAndPassword, 
-            updateProfile, 
-            onAuthStateChanged, 
-            signOut 
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
-            authDomain: "pascal-b0d51.firebaseapp.com",
-            projectId: "pascal-b0d51",
-            storageBucket: "pascal-b0d51.firebasestorage.app",
-            messagingSenderId: "216010606072",
-            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
-            measurementId: "G-SCN8C392NJ"
-        };
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
-        const auth = getAuth(app);
-
-        // Elementi UI
-        const tabRegister = document.getElementById('tab-register');
-        const tabLogin = document.getElementById('tab-login');
-        const emailGroup = document.getElementById('email-group');
-        const submitBtn = document.getElementById('submit-btn');
-        const authForm = document.getElementById('auth-form');
-        const statusMsg = document.getElementById('status-msg');
-        const authPanel = document.getElementById('auth-panel');
-        const userPanel = document.getElementById('user-panel');
-        const displayNickname = document.getElementById('display-nickname');
-        const logoutBtn = document.getElementById('logout-btn');
-
-        let mode = 'register'; // 'register' o 'login'
-
-        function setMode(newMode) {
-            mode = newMode;
-            statusMsg.textContent = '';
-            if (mode === 'register') {
-                tabRegister.classList.add('active');
-                tabLogin.classList.remove('active');
-                emailGroup.classList.remove('hidden');
-                submitBtn.textContent = 'Registrati';
-            } else {
-                tabLogin.classList.add('active');
-                tabRegister.classList.remove('active');
-                emailGroup.classList.remove('hidden');
-                submitBtn.textContent = 'Accedi';
-            }
-        }
-
-        tabRegister.addEventListener('click', () => setMode('register'));
-        tabLogin.addEventListener('click', () => setMode('login'));
-
-        // Converte il nickname in un'email valida per Firebase se l'utente non inserisce un'email
-        function buildEmailFromInput(nickname, emailInput) {
-            if (emailInput && emailInput.trim() !== '') {
-                return emailInput.trim().toLowerCase();
-            }
-            const cleanNick = nickname.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
-            return `${cleanNick}@utenti.local`;
-        }
-
-        // Gestione submit
-        authForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            statusMsg.textContent = '';
-            statusMsg.className = '';
-
-            const nickname = document.getElementById('nickname').value.trim();
-            const emailInput = document.getElementById('email').value.trim();
-            const password = document.getElementById('password').value;
-
-            if (!nickname) {
-                statusMsg.textContent = 'Il nickname è obbligatorio.';
-                statusMsg.className = 'msg-error';
-                return;
-            }
-
-            const firebaseEmail = buildEmailFromInput(nickname, emailInput);
-
-            try {
-                if (mode === 'register') {
-                    const userCredential = await createUserWithEmailAndPassword(auth, firebaseEmail, password);
-                    await updateProfile(userCredential.user, { displayName: nickname });
-                    statusMsg.textContent = 'Registrazione completata!';
-                    statusMsg.className = 'msg-success';
-                } else {
-                    await signInWithEmailAndPassword(auth, firebaseEmail, password);
-                    statusMsg.textContent = 'Accesso effettuato!';
-                    statusMsg.className = 'msg-success';
-                }
-            } catch (error) {
-                console.error(error);
-                if (error.code === 'auth/email-already-in-use') {
-                    statusMsg.textContent = 'Questo nickname o email è già in uso.';
-                } else if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
-                    statusMsg.textContent = 'Nickname/email o password errati.';
-                } else if (error.code === 'auth/weak-password') {
-                    statusMsg.textContent = 'La password deve avere almeno 6 caratteri.';
-                } else {
-                    statusMsg.textContent = 'Errore: ' + error.message;
-                }
-                statusMsg.className = 'msg-error';
-            }
-        });
-
-        // Controllo stato di login
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                authPanel.classList.add('hidden');
-                userPanel.classList.remove('hidden');
-                displayNickname.textContent = user.displayName || user.email.split('@')[0];
-            } else {
-                authPanel.classList.remove('hidden');
-                userPanel.classList.add('hidden');
-            }
-        });
-
-        // Logout
-        logoutBtn.addEventListener('click', () => {
-            signOut(auth);
-        });
     </script>
 </body>
 </html>
