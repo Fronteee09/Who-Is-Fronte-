@@ -113,7 +113,6 @@
             color: #dcdcdc;
         }
 
-        /* Form Editor */
         .form-row {
             display: grid;
             grid-template-columns: 2fr 1fr 1fr;
@@ -201,7 +200,6 @@
             word-break: break-all;
         }
 
-        /* Anteprima */
         .preview-frame {
             width: 100%;
             min-height: 320px;
@@ -210,7 +208,6 @@
             border-radius: 8px;
         }
 
-        /* Griglia progetti */
         .projects-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -291,7 +288,6 @@
     <canvas id="bg-canvas"></canvas>
 
     <div class="page-container">
-        <!-- Intestazione -->
         <div class="black-box top-bar">
             <h1>Developing Art</h1>
             <div class="top-actions">
@@ -301,7 +297,6 @@
             </div>
         </div>
 
-        <!-- Visualizzatore singolo progetto (quando aperto tramite ?progetto=ID o cliccando "Apri") -->
         <div id="viewer-section" class="black-box hidden">
             <div class="top-bar" style="margin-bottom: 12px;">
                 <div>
@@ -320,7 +315,6 @@
             </div>
         </div>
 
-        <!-- Editor riservato solo ai due UID autorizzati -->
         <div id="editor-section" class="black-box hidden">
             <h2 style="margin-bottom: 14px;">Editor Progetti (HTML / CSS / JS / Python)</h2>
 
@@ -330,7 +324,7 @@
                 <div class="form-row">
                     <div class="field">
                         <label for="proj-name">Nome del lavoro *</label>
-                        <input type="text" id="proj-name" placeholder="Es. Giochetto Rimbalzo" required>
+                        <input type="text" id="proj-name" placeholder="Es. Giochetto Rimbalzo" maxlength="120" required>
                     </div>
 
                     <div class="field">
@@ -388,7 +382,6 @@
             </form>
         </div>
 
-        <!-- Bacheca lavori pubblici (e gestibili dagli autori) -->
         <div class="black-box">
             <h2 id="board-title">Lavori Pubblici</h2>
             <p id="board-subtitle" style="font-size: 0.9rem; color: rgba(255,255,255,0.7); margin-top: 4px;">
@@ -400,7 +393,6 @@
         </div>
     </div>
 
-    <!-- Sfondo animato: bandiera verde + neve in loop -->
     <script>
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
@@ -491,7 +483,6 @@
         animate();
     </script>
 
-    <!-- Firebase & Logica Developing Art -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
@@ -523,7 +514,8 @@
 
         const ALLOWED_UIDS = [
             "CLO8jB3eFYcaN9S24K5esNhYYQj2",
-            "HVgGGmskwYfE2uv2tKxyl7PLWz52"
+            "HVgGGmskwYfE2uv2tKxyl7PLWz52",
+            "3TKHK0kqj4QzxHfswJ1J2kguLXz1"
         ];
 
         const app = initializeApp(firebaseConfig);
@@ -532,7 +524,6 @@
         const db = getFirestore(app);
         const projectsCol = collection(db, "developingArtProjects");
 
-        // Elementi DOM
         const authStatus = document.getElementById("auth-status");
         const editorSection = document.getElementById("editor-section");
         const projectForm = document.getElementById("project-form");
@@ -651,7 +642,6 @@
             });
         });
 
-        // Esecuzione opzionale Python tramite Pyodide
         runPythonBtn.addEventListener("click", async () => {
             if (!activePythonCode) return;
             pythonOutput.textContent = "Caricamento Pyodide in corso...";
@@ -883,7 +873,7 @@
         }
 
         function escapeHtml(str) {
-            return str
+            return (str || "")
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
                 .replace(/>/g, "&gt;")
@@ -922,7 +912,6 @@
             }
         }
 
-        // Controllo eventuale parametro ?progetto=ID nell'URL
         async function checkSharedProjectParam() {
             const params = new URLSearchParams(window.location.search);
             const projId = params.get("progetto");
