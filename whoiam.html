@@ -115,7 +115,6 @@
             letter-spacing: 0.4px;
         }
 
-        /* Bio */
         #bio-display {
             font-size: 1rem;
             line-height: 1.6;
@@ -123,7 +122,6 @@
             white-space: pre-wrap;
         }
 
-        /* Links */
         .links-grid {
             display: flex;
             flex-wrap: wrap;
@@ -162,7 +160,6 @@
             gap: 4px;
         }
 
-        /* Posts */
         .posts-list {
             display: flex;
             flex-direction: column;
@@ -201,7 +198,6 @@
             white-space: pre-wrap;
         }
 
-        /* Editor Panels (solo per i 2 UID) */
         .editor-box {
             margin-top: 12px;
             padding: 12px;
@@ -264,7 +260,6 @@
 
     <div class="page-wrapper">
         <div class="center-box">
-            <!-- Header -->
             <div class="header">
                 <h1>Who I am</h1>
                 <div class="nav-actions">
@@ -273,20 +268,18 @@
                 </div>
             </div>
 
-            <!-- Bio -->
             <section>
                 <h2>Bio</h2>
                 <p id="bio-display">Caricamento...</p>
 
                 <div id="bio-editor" class="editor-box hidden">
-                    <textarea id="bio-input" placeholder="Scrivi la tua bio..."></textarea>
+                    <textarea id="bio-input" placeholder="Scrivi la tua bio..." maxlength="2000"></textarea>
                     <div>
                         <button type="button" id="save-bio-btn" class="btn btn-sm">Salva Bio</button>
                     </div>
                 </div>
             </section>
 
-            <!-- Link Social / Piattaforme -->
             <section>
                 <h2>Link</h2>
                 <div id="links-container" class="links-grid">
@@ -295,8 +288,8 @@
 
                 <form id="link-editor" class="editor-box hidden">
                     <div class="editor-row">
-                        <input type="text" id="link-label" placeholder="Testo (es. Mio Canale)" required>
-                        <input type="url" id="link-url" placeholder="https://youtube.com/..." required>
+                        <input type="text" id="link-label" placeholder="Testo (es. Mio Canale)" maxlength="80" required>
+                        <input type="url" id="link-url" placeholder="https://youtube.com/..." maxlength="500" required>
                     </div>
                     <div>
                         <button type="submit" class="btn btn-sm">Aggiungi Link</button>
@@ -304,12 +297,11 @@
                 </form>
             </section>
 
-            <!-- Post (senza like o commenti) -->
             <section>
                 <h2>Post</h2>
                 <form id="post-editor" class="editor-box hidden" style="margin-bottom: 14px;">
-                    <input type="text" id="post-title" placeholder="Titolo (facoltativo)">
-                    <textarea id="post-body" placeholder="Scrivi un aggiornamento..." required></textarea>
+                    <input type="text" id="post-title" placeholder="Titolo (facoltativo)" maxlength="120">
+                    <textarea id="post-body" placeholder="Scrivi un aggiornamento..." maxlength="4000" required></textarea>
                     <div>
                         <button type="submit" class="btn btn-sm">Pubblica Post</button>
                     </div>
@@ -324,7 +316,6 @@
         </div>
     </div>
 
-    <!-- Animazione sfondo: bandiera verde + neve in loop -->
     <script>
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
@@ -415,7 +406,6 @@
         animate();
     </script>
 
-    <!-- Firebase & Logica Who I am -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
@@ -445,7 +435,8 @@
 
         const ALLOWED_UIDS = [
             "CLO8jB3eFYcaN9S24K5esNhYYQj2",
-            "HVgGGmskwYfE2uv2tKxyl7PLWz52"
+            "HVgGGmskwYfE2uv2tKxyl7PLWz52",
+            "3TKHK0kqj4QzxHfswJ1J2kguLXz1"
         ];
 
         const app = initializeApp(firebaseConfig);
@@ -457,7 +448,6 @@
         const linksColRef = collection(db, "whoAmILinks");
         const postsColRef = collection(db, "whoAmIPosts");
 
-        // DOM
         const bioDisplay = document.getElementById("bio-display");
         const bioEditor = document.getElementById("bio-editor");
         const bioInput = document.getElementById("bio-input");
@@ -482,7 +472,18 @@
             statusMsg.className = "status-msg " + (isError ? "msg-err" : "msg-ok");
         }
 
-        // Restituisce il logo SVG in base all'URL
+        function sanitizeHttpUrl(rawUrl) {
+            try {
+                const parsed = new URL((rawUrl || "").trim());
+                if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+                    return parsed.href;
+                }
+                return null;
+            } catch {
+                return null;
+            }
+        }
+
         function getPlatformIcon(urlStr) {
             const u = (urlStr || "").toLowerCase();
             if (u.includes("youtube.com") || u.includes("youtu.be")) {
@@ -509,7 +510,6 @@
             if (u.includes("spotify.com")) {
                 return `<svg viewBox="0 0 24 24" fill="#1DB954" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm4.6 14.4a.8.8 0 0 1-1.1.3c-3-1.8-6.7-2.2-11.1-1.2a.8.8 0 1 1-.3-1.5c4.8-1.1 9-.6 12.2 1.4a.8.8 0 0 1 .3 1zm1.2-2.7a1 1 0 0 1-1.3.3c-3.4-2.1-8.5-2.7-12.5-1.5a1 1 0 1 1-.6-1.9c4.6-1.4 10.3-.7 14.1 1.7a1 1 0 0 1 .3 1.4zm.1-2.8C13.9 8.5 7.4 8.3 3.7 9.4a1.2 1.2 0 1 1-.7-2.3c4.3-1.3 11.4-1 15.9 1.7a1.2 1.2 0 0 1-1 2.1z"/></svg>`;
             }
-            // Icona link generica
             return `<svg viewBox="0 0 24 24" fill="none" stroke="#1db954" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/></svg>`;
         }
 
@@ -521,7 +521,6 @@
                 .replace(/"/g, "&quot;");
         }
 
-        // Listener Bio
         onSnapshot(profileDocRef, (snap) => {
             const bioText = snap.exists() ? (snap.data().bio || "") : "";
             bioDisplay.textContent = bioText || "Nessuna bio inserita al momento.";
@@ -530,7 +529,6 @@
             }
         });
 
-        // Salva Bio
         saveBioBtn.addEventListener("click", async () => {
             if (!isEditor) return;
             try {
@@ -544,7 +542,6 @@
             }
         });
 
-        // Listener Link
         let cachedLinks = [];
         function renderLinks() {
             linksContainer.innerHTML = "";
@@ -554,15 +551,18 @@
             }
 
             cachedLinks.forEach((item) => {
+                const safeUrl = sanitizeHttpUrl(item.url);
+                if (!safeUrl) return;
+
                 const wrapper = document.createElement("div");
                 wrapper.className = "link-item-wrapper";
 
                 const a = document.createElement("a");
-                a.href = item.url;
+                a.href = safeUrl;
                 a.target = "_blank";
                 a.rel = "noopener noreferrer";
                 a.className = "link-pill";
-                a.innerHTML = `${getPlatformIcon(item.url)}<span>${escapeHtml(item.label)}</span>`;
+                a.innerHTML = `${getPlatformIcon(safeUrl)}<span>${escapeHtml(item.label)}</span>`;
                 wrapper.appendChild(a);
 
                 if (isEditor) {
@@ -590,18 +590,20 @@
             renderLinks();
         });
 
-        // Aggiungi Link
         linkEditor.addEventListener("submit", async (e) => {
             e.preventDefault();
             if (!isEditor) return;
             const label = linkLabelInput.value.trim();
-            const url = linkUrlInput.value.trim();
-            if (!label || !url) return;
+            const safeUrl = sanitizeHttpUrl(linkUrlInput.value);
+            if (!label || !safeUrl) {
+                setStatus("Inserisci un testo e un link valido che inizi con http:// o https://.", true);
+                return;
+            }
 
             try {
                 await addDoc(linksColRef, {
                     label,
-                    url,
+                    url: safeUrl,
                     createdAt: serverTimestamp()
                 });
                 linkLabelInput.value = "";
@@ -612,7 +614,6 @@
             }
         });
 
-        // Listener Post
         let cachedPosts = [];
         function renderPosts() {
             postsContainer.innerHTML = "";
@@ -669,7 +670,6 @@
             renderPosts();
         });
 
-        // Pubblica Post
         postEditor.addEventListener("submit", async (e) => {
             e.preventDefault();
             if (!isEditor) return;
@@ -691,7 +691,6 @@
             }
         });
 
-        // Stato auth
         onAuthStateChanged(auth, (user) => {
             isEditor = Boolean(user && ALLOWED_UIDS.includes(user.uid));
             if (isEditor) {
