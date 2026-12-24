@@ -177,11 +177,15 @@
             <h2>Accedi o registrati</h2>
             <form id="auth-form" class="form-grid">
                 <div class="field">
-                    <label for="auth-email">Email</label>
-                    <input type="email" id="auth-email" placeholder="nome@esempio.it" required>
+                    <label for="auth-nickname">Nickname *</label>
+                    <input type="text" id="auth-nickname" placeholder="Il tuo nickname" required>
                 </div>
                 <div class="field">
-                    <label for="auth-password">Password</label>
+                    <label for="auth-email">Email (facoltativa)</label>
+                    <input type="email" id="auth-email" placeholder="Facoltativa">
+                </div>
+                <div class="field">
+                    <label for="auth-password">Password *</label>
                     <input type="password" id="auth-password" placeholder="Almeno 6 caratteri" required>
                 </div>
                 <div class="actions" style="margin-top: 4px;">
@@ -299,6 +303,7 @@
             onAuthStateChanged,
             signInWithEmailAndPassword,
             createUserWithEmailAndPassword,
+            updateProfile,
             signOut
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
@@ -324,6 +329,7 @@
         const loggedOutBox = document.getElementById("logged-out-box");
         const loggedInBox = document.getElementById("logged-in-box");
         const authForm = document.getElementById("auth-form");
+        const nicknameInput = document.getElementById("auth-nickname");
         const emailInput = document.getElementById("auth-email");
         const passwordInput = document.getElementById("auth-password");
         const registerBtn = document.getElementById("register-btn");
@@ -342,11 +348,31 @@
             msgIn.className = "status-msg " + (isErr ? "msg-err" : "msg-ok");
         }
 
+        function resolveAuthEmail(nickname, rawEmail) {
+            const cleanEmail = rawEmail.trim();
+            if (cleanEmail) return cleanEmail;
+            const slug = nickname
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9._-]/g, "_") || "utente";
+            return `${slug}@account.invalid`;
+        }
+
         authForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             setOutMsg("");
+            const nickname = nicknameInput.value.trim();
+            const pass = passwordInput.value;
+            if (!nickname || !pass) {
+                setOutMsg("Inserisci nickname e password.", true);
+                return;
+            }
+            const targetEmail = resolveAuthEmail(nickname, emailInput.value);
             try {
-                await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+                const cred = await signInWithEmailAndPassword(auth, targetEmail, pass);
+                if (!cred.user.displayName) {
+                    await updateProfile(cred.user, { displayName: nickname });
+                }
             } catch (err) {
                 setOutMsg("Accesso non riuscito: " + err.message, true);
             }
@@ -354,14 +380,16 @@
 
         registerBtn.addEventListener("click", async () => {
             setOutMsg("");
-            const email = emailInput.value.trim();
+            const nickname = nicknameInput.value.trim();
             const pass = passwordInput.value;
-            if (!email || !pass) {
-                setOutMsg("Inserisci email e password per registrarti.", true);
+            if (!nickname || !pass) {
+                setOutMsg("Inserisci nickname e password per registrarti.", true);
                 return;
             }
+            const targetEmail = resolveAuthEmail(nickname, emailInput.value);
             try {
-                await createUserWithEmailAndPassword(auth, email, pass);
+                const cred = await createUserWithEmailAndPassword(auth, targetEmail, pass);
+                await updateProfile(cred.user, { displayName: nickname });
             } catch (err) {
                 setOutMsg("Registrazione non riuscita: " + err.message, true);
             }
@@ -381,8 +409,12 @@
                 loggedOutBox.classList.add("hidden");
                 loggedInBox.classList.remove("hidden");
                 const isEditor = ALLOWED_UIDS.includes(user.uid);
+                const shownEmail = user.email && !user.email.endsWith("@account.invalid")
+                    ? user.email
+                    : "Non inserita (facoltativa)";
                 userDetails.innerHTML = `
-                    <div><strong>Email:</strong> ${user.email || "—"}</div>
+                    <div><strong>Nickname:</strong> ${user.displayName || "—"}</div>
+                    <div><strong>Email:</strong> ${shownEmail}</div>
                     <div><strong>UID:</strong> ${user.uid}</div>
                     <div><strong>Ruolo:</strong> ${isEditor ? "Autore abilitato" : "Utente standard"}</div>
                 `;
