@@ -52,7 +52,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            z-index: 1;
+            z-1;
             pointer-events: none;
         }
 
@@ -65,6 +65,26 @@
             display: flex;
             flex-direction: column;
             gap: 24px;
+        }
+
+        /* Quando l'anteprima è a schermo intero, nasconde tutto il resto della pagina */
+        body.preview-only-fullscreen {
+            overflow: hidden;
+            background-color: #000000;
+        }
+
+        body.preview-only-fullscreen #bg-canvas,
+        body.preview-only-fullscreen .page-container > :not(#viewer-section) {
+            display: none !important;
+        }
+
+        body.preview-only-fullscreen .page-container {
+            max-width: none;
+            width: 100vw;
+            height: 100vh;
+            padding: 0;
+            margin: 0;
+            gap: 0;
         }
 
         .black-box {
@@ -257,21 +277,58 @@
         #viewer-section.viewer-fullscreen {
             position: fixed;
             inset: 0;
+            width: 100vw;
+            height: 100vh;
             z-index: 9400;
             border-radius: 0;
             border: none;
-            background: #0a0a0a;
-            padding: 16px 20px 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+            background: #000000;
+            padding: 0;
             margin: 0;
+            box-shadow: none;
+        }
+
+        #viewer-section.viewer-fullscreen .viewer-header-bar,
+        #viewer-section.viewer-fullscreen #python-output-box {
+            display: none !important;
         }
 
         #viewer-section.viewer-fullscreen .preview-frame {
-            flex: 1;
-            min-height: 0;
+            width: 100%;
             height: 100%;
+            min-height: 100%;
+            border: none;
+            border-radius: 0;
+        }
+
+        .exit-fs-floating {
+            display: none;
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 9450;
+            background-color: rgba(0, 0, 0, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            opacity: 0.55;
+            transition: opacity 0.2s ease, background-color 0.2s ease;
+        }
+
+        .exit-fs-floating:hover {
+            opacity: 1;
+            background-color: #1db954;
+            border-color: #1db954;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        #viewer-section.viewer-fullscreen .exit-fs-floating {
+            display: inline-flex;
+            align-items: center;
         }
 
         .editor-toolbar {
@@ -394,7 +451,8 @@
         </div>
 
         <div id="viewer-section" class="black-box hidden">
-            <div class="top-bar" style="margin-bottom: 12px;">
+            <button type="button" id="exit-viewer-fs-floating" class="exit-fs-floating">Riduci (Esc)</button>
+            <div class="top-bar viewer-header-bar" style="margin-bottom: 12px;">
                 <div>
                     <h2 id="viewer-title">Progetto</h2>
                     <small id="viewer-info" style="color: rgba(255,255,255,0.7);"></small>
@@ -662,6 +720,7 @@
         const viewerInfo = document.getElementById("viewer-info");
         const viewerFrame = document.getElementById("viewer-frame");
         const toggleViewerFsBtn = document.getElementById("toggle-viewer-fs-btn");
+        const exitViewerFsFloating = document.getElementById("exit-viewer-fs-floating");
         const closeViewerBtn = document.getElementById("close-viewer-btn");
         const runPythonBtn = document.getElementById("run-python-btn");
         const pythonOutputBox = document.getElementById("python-output-box");
@@ -675,9 +734,14 @@
         let activePythonCode = "";
         let pyodideInstance = null;
 
+        function setViewerFullscreen(active) {
+            viewerSection.classList.toggle("viewer-fullscreen", active);
+            document.body.classList.toggle("preview-only-fullscreen", active);
+            toggleViewerFsBtn.textContent = active ? "Riduci" : "Schermo intero";
+        }
+
         function exitLocalOverlays() {
-            viewerSection.classList.remove("viewer-fullscreen");
-            toggleViewerFsBtn.textContent = "Schermo intero";
+            setViewerFullscreen(false);
             document.querySelectorAll("[data-code-box].code-fullscreen").forEach((box) => {
                 box.classList.remove("code-fullscreen");
                 const btn = box.querySelector(".fs-code-btn");
@@ -686,8 +750,12 @@
         }
 
         toggleViewerFsBtn.addEventListener("click", () => {
-            const isFs = viewerSection.classList.toggle("viewer-fullscreen");
-            toggleViewerFsBtn.textContent = isFs ? "Riduci" : "Schermo intero";
+            const nextState = !viewerSection.classList.contains("viewer-fullscreen");
+            setViewerFullscreen(nextState);
+        });
+
+        exitViewerFsFloating.addEventListener("click", () => {
+            setViewerFullscreen(false);
         });
 
         document.querySelectorAll(".fs-code-btn").forEach((btn) => {
@@ -771,6 +839,7 @@
         }
 
         function openProjectViewer(proj) {
+            setViewerFullscreen(false);
             viewerSection.classList.remove("hidden");
             viewerTitle.textContent = proj.name || "Senza nome";
             viewerInfo.textContent = `Stato: ${proj.enabled ? "Attivo" : "Spento"} • ${getVisibilityLabel(proj.visibility)}`;
@@ -791,8 +860,7 @@
         }
 
         closeViewerBtn.addEventListener("click", () => {
-            viewerSection.classList.remove("viewer-fullscreen");
-            toggleViewerFsBtn.textContent = "Schermo intero";
+            setViewerFullscreen(false);
             viewerSection.classList.add("hidden");
             viewerFrame.srcdoc = "";
         });
@@ -979,7 +1047,6 @@
                 });
                 actionsDiv.appendChild(linkBtn);
 
-                // Solo i 3 UID autorizzati possono modificare, accendere/spegnere o eliminare
                 if (isEditor) {
                     const editBtn = document.createElement("button");
                     editBtn.type = "button";
