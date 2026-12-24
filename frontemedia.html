@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fronte Media - Portfolio</title>
+    <link rel="icon" type="image/jpeg" href="logofronte.jpeg">
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            min-height: 100%;
+            overflow-x: hidden;
+            background-color: #0b4d1b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .page-container {
+            position: relative;
+            z-index: 2;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 20px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .black-box {
+            background-color: rgba(0, 0, 0, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .role-badge {
+            font-size: 0.85rem;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #dcdcdc;
+        }
+
+        .btn {
+            text-decoration: none;
+            color: #ffffff;
+            background-color: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 9px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background-color: #1db954;
+            border-color: #1db954;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.82rem;
+        }
+
+        .btn-danger:hover {
+            background-color: #e63946;
+            border-color: #e63946;
+            color: #ffffff;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        .field input, .field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background-color: rgba(255, 255, 255, 0.07);
+            color: #ffffff;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .field input:focus, .field textarea:focus {
+            border-color: #1db954;
+        }
+
+        .code-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 780px) {
+            .code-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .code-grid textarea {
+            font-family: Consolas, Monaco, 'Courier New', monospace;
+            min-height: 120px;
+            font-size: 0.84rem;
+            line-height: 1.35;
+        }
+
+        .draft-preview-frame {
+            width: 100%;
+            min-height: 210px;
+            background: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .feed {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .msg-card {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .msg-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(29, 185, 84, 0.55);
+            flex-shrink: 0;
+        }
+
+        .msg-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .msg-author {
+            font-weight: 600;
+            color: #7ef2a5;
+            font-size: 0.95rem;
+        }
+
+        .msg-text {
+            font-size: 0.95rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .msg-image {
+            display: block;
+            max-width: 100%;
+            max-height: 360px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            object-fit: contain;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        .msg-page-box {
+            margin-top: 12px;
+            border: 1px solid rgba(29, 185, 84, 0.4);
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        .msg-page-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.06);
+            font-size: 0.84rem;
+        }
+
+        .msg-page-frame {
+            width: 100%;
+            height: 260px;
+            border: none;
+            background: #ffffff;
+            display: block;
+        }
+
+        .status-msg {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            min-height: 20px;
+        }
+
+        .msg-ok { color: #1db954; }
+        .msg-err { color: #ff6b6b; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="page-container">
+        <div class="black-box top-bar">
+            <div class="brand-title">
+                <img src="logofronte.jpeg" alt="Fronte" class="brand-logo">
+                <h1>Fronte Media</h1>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                <span id="auth-status" class="role-badge">Controllo accesso...</span>
+                <a href="developingart.html" class="btn">Developing Art</a>
+                <a href="account.html" class="btn">Account</a>
+                <a href="index.html" class="btn">← Home</a>
+            </div>
+        </div>
+
+        <div id="composer-section" class="black-box hidden">
+            <h2 style="margin-bottom: 12px;">Nuovo post di Fronte</h2>
+
+            <form id="post-form">
+                <div class="field">
+                    <label for="post-text">Messaggio *</label>
+                    <textarea id="post-text" rows="3" placeholder="Scrivi il messaggio come Fronte..." required></textarea>
+                </div>
+
+                <div class="field">
+                    <label for="post-image-url">Link immagine allegata (facoltativo, https:// o http://)</label>
+                    <input type="url" id="post-image-url" placeholder="https://esempio.it/immagine.jpg">
+                </div>
+
+                <div class="field" style="margin-top: 14px;">
+                    <label>Programma una pagina da pubblicare nell'anteprima (facoltativo)</label>
+                    <div class="field" style="margin-top: 6px;">
+                        <label for="page-title">Titolo pagina</label>
+                        <input type="text" id="page-title" placeholder="Es. Mini pagina interattiva" maxlength="100">
+                    </div>
+
+                    <div class="code-grid">
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="page-html">HTML</label>
+                            <textarea id="page-html" placeholder="<h3>Ciao!</h3><button id='btn'>Clicca</button>"></textarea>
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="page-css">CSS</label>
+                            <textarea id="page-css" placeholder="body { font-family: sans-serif; padding: 16px; }"></textarea>
+                        </div>
+                        <div class="field" style="margin-bottom:0;">
+                            <label for="page-js">JavaScript</label>
+                            <textarea id="page-js" placeholder="document.getElementById('btn')?.addEventListener('click', () => alert('Funziona!'));"></textarea>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="button" id="preview-page-btn" class="btn btn-sm">Aggiorna anteprima pagina</button>
+                        <button type="button" id="clear-page-btn" class="btn btn-sm">Svuota pagina</button>
+                    </div>
+
+                    <iframe id="draft-page-frame" class="draft-preview-frame hidden" sandbox="allow-scripts"></iframe>
+                </div>
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top: 12px;">
+                    <button type="submit" id="publish-post-btn" class="btn">Pubblica post</button>
+                </div>
+
+                <div id="composer-msg" class="status-msg"></div>
+            </form>
+        </div>
+
+        <div class="black-box">
+            <h2>Bacheca Fronte Media</h2>
+            <p style="font-size: 0.88rem; color: rgba(255,255,255,0.7); margin-top: 4px;">
+                Solo gli account autorizzati possono pubblicare nuovi post; tutti possono leggerli e vedere l'anteprima.
+            </p>
+            <div id="posts-feed" class="feed">
+                <p style="color: rgba(255,255,255,0.7);">Caricamento post...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let time = 0;
+        const snowCount = 150;
+        const snowflakes = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = Math.max(window.innerHeight, document.documentElement.scrollHeight);
+        }
+
+        window.addEventListener('resize', resize);
+        new ResizeObserver(resize).observe(document.body);
+        resize();
+
+        function createSnowflake() {
+            return {
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 3 + 1,
+                speedY: Math.random() * 1.5 + 0.5,
+                speedX: (Math.random() - 0.5) * 1.2,
+                opacity: Math.random() * 0.7 + 0.3
+            };
+        }
+
+        for (let i = 0; i < snowCount; i++) {
+            snowflakes.push(createSnowflake());
+        }
+
+        function drawFlag() {
+            const sliceWidth = 10;
+            for (let x = 0; x < width; x += sliceWidth) {
+                const wave1 = Math.sin(x * 0.008 + time * 0.04) * 0.5;
+                const wave2 = Math.sin(x * 0.015 - time * 0.02) * 0.5;
+                const combinedWave = (wave1 + wave2) / 2;
+
+                const greenValue = Math.floor(110 + combinedWave * 55);
+                const redValue = Math.floor(15 + combinedWave * 15);
+                const blueValue = Math.floor(35 + combinedWave * 20);
+
+                ctx.fillStyle = `rgb(${redValue}, ${greenValue}, ${blueValue})`;
+                ctx.fillRect(x, 0, sliceWidth + 1, height);
+            }
+
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            const shift = (Math.sin(time * 0.015) + 1) / 2;
+            gradient.addColorStop(0, 'rgba(0, 0, 0, 0.25)');
+            gradient.addColorStop(shift, 'rgba(255, 255, 255, 0.08)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+        }
+
+        function drawSnow() {
+            for (let flake of snowflakes) {
+                ctx.beginPath();
+                ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                ctx.fill();
+
+                flake.y += flake.speedY;
+                flake.x += flake.speedX + Math.sin(time * 0.02 + flake.radius) * 0.3;
+
+                if (flake.y > height + 5) {
+                    flake.y = -5;
+                    flake.x = Math.random() * width;
+                }
+                if (flake.x > width + 5) {
+                    flake.x = -5;
+                } else if (flake.x < -5) {
+                    flake.x = width + 5;
+                }
+            }
+        }
+
+        function animate() {
+            time++;
+            ctx.clearRect(0, 0, width, height);
+            drawFlag();
+            drawSnow();
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            deleteDoc,
+            doc,
+            query,
+            orderBy,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
+            authDomain: "pascal-b0d51.firebaseapp.com",
+            projectId: "pascal-b0d51",
+            storageBucket: "pascal-b0d51.firebasestorage.app",
+            messagingSenderId: "216010606072",
+            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
+            measurementId: "G-SCN8C392NJ"
+        };
+
+        const ALLOWED_UIDS = [
+            "CLO8jB3eFYcaN9S24K5esNhYYQj2",
+            "HVgGGmskwYfE2uv2tKxyl7PLWz52",
+            "3TKHK0kqj4QzxHfswJ1J2kguLXz1"
+        ];
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const postsCol = collection(db, "fronteMediaPosts");
+
+        const authStatus = document.getElementById("auth-status");
+        const composerSection = document.getElementById("composer-section");
+        const postForm = document.getElementById("post-form");
+        const postTextInput = document.getElementById("post-text");
+        const postImageUrlInput = document.getElementById("post-image-url");
+        const pageTitleInput = document.getElementById("page-title");
+        const pageHtmlInput = document.getElementById("page-html");
+        const pageCssInput = document.getElementById("page-css");
+        const pageJsInput = document.getElementById("page-js");
+        const previewPageBtn = document.getElementById("preview-page-btn");
+        const clearPageBtn = document.getElementById("clear-page-btn");
+        const draftPageFrame = document.getElementById("draft-page-frame");
+        const composerMsg = document.getElementById("composer-msg");
+        const postsFeed = document.getElementById("posts-feed");
+
+        let currentUser = null;
+        let isEditor = false;
+
+        function setComposerMsg(msg, isErr = false) {
+            composerMsg.textContent = msg;
+            composerMsg.className = "status-msg " + (isErr ? "msg-err" : "msg-ok");
+        }
+
+        function isSafeHttpUrl(url) {
+            return /^https?:\/\/.+/i.test((url || "").trim());
+        }
+
+        function buildPageHtml(htmlCode, cssCode, jsCode) {
+            return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>${cssCode || ""}</style>
+</head>
+<body>
+${htmlCode || ""}
+<script>
+try {
+${jsCode || ""}
+} catch (err) {
+document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message + '</pre>';
+}
+<\/script>
+</body>
+</html>`;
+        }
+
+        function hasPageCode() {
+            return Boolean(
+                (pageHtmlInput.value || "").trim() ||
+                (pageCssInput.value || "").trim() ||
+                (pageJsInput.value || "").trim()
+            );
+        }
+
+        previewPageBtn.addEventListener("click", () => {
+            if (!hasPageCode()) {
+                draftPageFrame.classList.add("hidden");
+                draftPageFrame.srcdoc = "";
+                setComposerMsg("Inserisci del codice HTML, CSS o JS per vedere l'anteprima.", true);
+                return;
+            }
+            draftPageFrame.classList.remove("hidden");
+            draftPageFrame.srcdoc = buildPageHtml(pageHtmlInput.value, pageCssInput.value, pageJsInput.value);
+            setComposerMsg("Anteprima pagina aggiornata.");
+        });
+
+        clearPageBtn.addEventListener("click", () => {
+            pageTitleInput.value = "";
+            pageHtmlInput.value = "";
+            pageCssInput.value = "";
+            pageJsInput.value = "";
+            draftPageFrame.classList.add("hidden");
+            draftPageFrame.srcdoc = "";
+        });
+
+        postForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!isEditor || !currentUser) {
+                setComposerMsg("Solo gli UID autorizzati possono pubblicare post.", true);
+                return;
+            }
+
+            const text = postTextInput.value.trim();
+            if (!text) {
+                setComposerMsg("Scrivi un messaggio prima di pubblicare.", true);
+                return;
+            }
+
+            const imageUrl = postImageUrlInput.value.trim();
+            if (imageUrl && !isSafeHttpUrl(imageUrl)) {
+                setComposerMsg("Il link dell'immagine deve iniziare con http:// o https://.", true);
+                return;
+            }
+
+            const pageIncluded = hasPageCode();
+            const pageData = pageIncluded ? {
+                title: (pageTitleInput.value || "").trim() || "Pagina Fronte",
+                html: pageHtmlInput.value,
+                css: pageCssInput.value,
+                js: pageJsInput.value
+            } : null;
+
+            try {
+                await addDoc(postsCol, {
+                    text,
+                    imageUrl: imageUrl || "",
+                    page: pageData,
+                    authorUid: currentUser.uid,
+                    createdAt: serverTimestamp()
+                });
+
+                postTextInput.value = "";
+                postImageUrlInput.value = "";
+                clearPageBtn.click();
+                setComposerMsg("Post pubblicato!");
+            } catch (err) {
+                console.error(err);
+                setComposerMsg("Errore durante la pubblicazione: " + err.message, true);
+            }
+        });
+
+        function escapeHtml(str) {
+            return (str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function renderPosts(items) {
+            postsFeed.innerHTML = "";
+            if (!items.length) {
+                postsFeed.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Nessun post pubblicato al momento.</p>';
+                return;
+            }
+
+            items.forEach((post) => {
+                const card = document.createElement("article");
+                card.className = "msg-card";
+
+                const body = document.createElement("div");
+                body.className = "msg-body";
+
+                const header = document.createElement("div");
+                header.className = "msg-header";
+
+                const authorSpan = document.createElement("span");
+                authorSpan.className = "msg-author";
+                authorSpan.textContent = "Fronte";
+                header.appendChild(authorSpan);
+
+                if (isEditor) {
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn btn-sm btn-danger";
+                    delBtn.textContent = "Elimina";
+                    delBtn.addEventListener("click", async () => {
+                        if (!confirm("Eliminare questo post?")) return;
+                        try {
+                            await deleteDoc(doc(db, "fronteMediaPosts", post.id));
+                        } catch (err) {
+                            alert("Errore eliminazione: " + err.message);
+                        }
+                    });
+                    header.appendChild(delBtn);
+                }
+
+                const textDiv = document.createElement("div");
+                textDiv.className = "msg-text";
+                textDiv.textContent = post.text || "";
+
+                body.appendChild(header);
+                body.appendChild(textDiv);
+
+                if (post.imageUrl && isSafeHttpUrl(post.imageUrl)) {
+                    const img = document.createElement("img");
+                    img.src = post.imageUrl;
+                    img.alt = "Allegato di Fronte";
+                    img.className = "msg-image";
+                    img.loading = "lazy";
+                    body.appendChild(img);
+                }
+
+                if (post.page && (post.page.html || post.page.css || post.page.js)) {
+                    const pageBox = document.createElement("div");
+                    pageBox.className = "msg-page-box";
+
+                    const pageBar = document.createElement("div");
+                    pageBar.className = "msg-page-bar";
+                    pageBar.innerHTML = `<span>Anteprima pagina: <strong>${escapeHtml(post.page.title || "Pagina Fronte")}</strong></span>`;
+
+                    const toggleBtn = document.createElement("button");
+                    toggleBtn.type = "button";
+                    toggleBtn.className = "btn btn-sm";
+                    toggleBtn.textContent = "Apri / Chiudi anteprima";
+
+                    const iframe = document.createElement("iframe");
+                    iframe.className = "msg-page-frame";
+                    iframe.sandbox = "allow-scripts";
+                    iframe.srcdoc = buildPageHtml(post.page.html, post.page.css, post.page.js);
+
+                    toggleBtn.addEventListener("click", () => {
+                        iframe.classList.toggle("hidden");
+                    });
+
+                    pageBar.appendChild(toggleBtn);
+                    pageBox.appendChild(pageBar);
+                    pageBox.appendChild(iframe);
+                    body.appendChild(pageBox);
+                }
+
+                const avatar = document.createElement("img");
+                avatar.src = "logofronte.jpeg";
+                avatar.alt = "Fronte";
+                avatar.className = "msg-avatar";
+
+                card.appendChild(avatar);
+                card.appendChild(body);
+                postsFeed.appendChild(card);
+            });
+        }
+
+        const q = query(postsCol, orderBy("createdAt", "desc"));
+        onSnapshot(q, (snap) => {
+            const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderPosts(list);
+        }, (err) => {
+            console.error(err);
+            postsFeed.innerHTML = `<p class="msg-err">Errore caricamento post: ${escapeHtml(err.message)}</p>`;
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            isEditor = Boolean(user && ALLOWED_UIDS.includes(user.uid));
+
+            if (isEditor) {
+                authStatus.textContent = "Fronte (Autore abilitato)";
+                composerSection.classList.remove("hidden");
+            } else {
+                authStatus.textContent = user ? "Solo lettura / anteprima" : "Ospite (solo lettura)";
+                composerSection.classList.add("hidden");
+            }
+        });
+    </script>
+</body>
+</html>
