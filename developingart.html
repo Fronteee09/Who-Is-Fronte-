@@ -4,145 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Developing Art - Portfolio</title>
-    <link rel="icon" type="image/png" href="logo.png">
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body, html {
-            min-height: 100%;
-            overflow-x: hidden;
-            background-color: #0b4d1b;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color: #ffffff;
-        }
-
-        /* Modalità schermo intero senza tasti di uscita quando aperto via link diretto */
-        body.locked-fullscreen {
-            overflow: hidden;
-            background-color: #000000;
-        }
-
-        body.locked-fullscreen #bg-canvas,
-        body.locked-fullscreen .page-container {
-            display: none !important;
-        }
-
-        #kiosk-frame {
-            display: none;
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            border: none;
-            z-index: 9999;
-            background: #ffffff;
-        }
-
-        body.locked-fullscreen #kiosk-frame {
-            display: block;
-        }
-
-        #bg-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        .page-container {
-            position: relative;
-            z-index: 2;
-            max-width: 1180px;
-            margin: 0 auto;
-            padding: 28px 20px 60px;
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-        }
-
-        .black-box {
-            background-color: rgba(0, 0, 0, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-        }
-
-        .top-bar {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .top-bar h1 {
-            font-size: 1.6rem;
-            letter-spacing: 0.5px;
-        }
-
-        .top-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn {
-            text-decoration: none;
-            color: #ffffff;
-            background-color: transparent;
-            border: 1px solid rgba(255, 255, 255, 0.4);
-            padding: 9px 16px;
-            border-radius: 6px;
-            font-size: 0.92rem;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn:hover {
-            background-color: #1db954;
-            border-color: #1db954;
-            color: #000000;
-            font-weight: 600;
-        }
-
-        .btn-danger:hover {
-            background-color: #e63946;
-            border-color: #e63946;
-            color: #ffffff;
-        }
-
-        .btn-warn:hover {
-            background-color: #f4a261;
-            border-color: #f4a261;
-            color: #000000;
-        }
-
-        .role-badge {
-            font-size: 0.85rem;
-            padding: 6px 10px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #dcdcdc;
-       <!DOCTYPE html>
-<html lang="it">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Developing Art - Portfolio</title>
     <link rel="icon" type="image/jpeg" href="logofronte.jpeg">
 
     <style>
@@ -348,11 +209,71 @@
             }
         }
 
+        .code-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
         .code-box textarea {
             font-family: Consolas, Monaco, 'Courier New', monospace;
             min-height: 165px;
             resize: vertical;
             line-height: 1.4;
+        }
+
+        /* Schermo intero per un singolo riquadro codice */
+        .code-box.code-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9500;
+            border-radius: 0;
+            border: none;
+            background: #0b0d0c;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 0;
+        }
+
+        .code-box.code-fullscreen textarea {
+            flex: 1;
+            min-height: 0;
+            height: 100%;
+            font-size: 1rem;
+            line-height: 1.5;
+            resize: none;
+        }
+
+        /* Schermo intero per l'anteprima */
+        #viewer-section.viewer-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9400;
+            border-radius: 0;
+            border: none;
+            background: #0a0a0a;
+            padding: 16px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 0;
+        }
+
+        #viewer-section.viewer-fullscreen .preview-frame {
+            flex: 1;
+            min-height: 0;
+            height: 100%;
         }
 
         .editor-toolbar {
@@ -481,6 +402,7 @@
                     <small id="viewer-info" style="color: rgba(255,255,255,0.7);"></small>
                 </div>
                 <div class="top-actions">
+                    <button type="button" id="toggle-viewer-fs-btn" class="btn btn-sm">Schermo intero</button>
                     <button type="button" id="run-python-btn" class="btn btn-sm hidden">Esegui Python (Pyodide)</button>
                     <button type="button" id="close-viewer-btn" class="btn btn-sm">Chiudi anteprima</button>
                 </div>
@@ -522,20 +444,32 @@
                 </div>
 
                 <div class="code-grid">
-                    <div class="field code-box">
-                        <label for="code-html">HTML</label>
+                    <div class="field code-box" data-code-box>
+                        <div class="code-header">
+                            <label for="code-html">HTML</label>
+                            <button type="button" class="btn btn-sm fs-code-btn" data-target-box>Schermo intero</button>
+                        </div>
                         <textarea id="code-html" placeholder="<h1>Ciao!</h1>"></textarea>
                     </div>
-                    <div class="field code-box">
-                        <label for="code-css">CSS</label>
+                    <div class="field code-box" data-code-box>
+                        <div class="code-header">
+                            <label for="code-css">CSS</label>
+                            <button type="button" class="btn btn-sm fs-code-btn" data-target-box>Schermo intero</button>
+                        </div>
                         <textarea id="code-css" placeholder="body { font-family: sans-serif; }"></textarea>
                     </div>
-                    <div class="field code-box">
-                        <label for="code-js">JavaScript</label>
+                    <div class="field code-box" data-code-box>
+                        <div class="code-header">
+                            <label for="code-js">JavaScript</label>
+                            <button type="button" class="btn btn-sm fs-code-btn" data-target-box>Schermo intero</button>
+                        </div>
                         <textarea id="code-js" placeholder="console.log('Pronto');"></textarea>
                     </div>
-                    <div class="field code-box">
-                        <label for="code-python">Python (salvato e opzionalmente eseguibile via Pyodide)</label>
+                    <div class="field code-box" data-code-box>
+                        <div class="code-header">
+                            <label for="code-python">Python (salvato e opzionalmente eseguibile via Pyodide)</label>
+                            <button type="button" class="btn btn-sm fs-code-btn" data-target-box>Schermo intero</button>
+                        </div>
                         <textarea id="code-python" placeholder="print('Ciao da Python!')"></textarea>
                     </div>
                 </div>
@@ -725,6 +659,7 @@
         const viewerTitle = document.getElementById("viewer-title");
         const viewerInfo = document.getElementById("viewer-info");
         const viewerFrame = document.getElementById("viewer-frame");
+        const toggleViewerFsBtn = document.getElementById("toggle-viewer-fs-btn");
         const closeViewerBtn = document.getElementById("close-viewer-btn");
         const runPythonBtn = document.getElementById("run-python-btn");
         const pythonOutputBox = document.getElementById("python-output-box");
@@ -737,6 +672,40 @@
         let unsubscribeBoard = null;
         let activePythonCode = "";
         let pyodideInstance = null;
+
+        function exitLocalOverlays() {
+            viewerSection.classList.remove("viewer-fullscreen");
+            toggleViewerFsBtn.textContent = "Schermo intero";
+            document.querySelectorAll("[data-code-box].code-fullscreen").forEach((box) => {
+                box.classList.remove("code-fullscreen");
+                const btn = box.querySelector(".fs-code-btn");
+                if (btn) btn.textContent = "Schermo intero";
+            });
+        }
+
+        toggleViewerFsBtn.addEventListener("click", () => {
+            const isFs = viewerSection.classList.toggle("viewer-fullscreen");
+            toggleViewerFsBtn.textContent = isFs ? "Riduci" : "Schermo intero";
+        });
+
+        document.querySelectorAll(".fs-code-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const box = btn.closest("[data-code-box]");
+                if (!box) return;
+                const isFs = box.classList.toggle("code-fullscreen");
+                btn.textContent = isFs ? "Riduci" : "Schermo intero";
+                if (isFs) {
+                    const ta = box.querySelector("textarea");
+                    if (ta) ta.focus();
+                }
+            });
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                exitLocalOverlays();
+            }
+        });
 
         function setStatus(msg, isError = false) {
             statusMsg.textContent = msg;
@@ -814,6 +783,8 @@
         }
 
         closeViewerBtn.addEventListener("click", () => {
+            viewerSection.classList.remove("viewer-fullscreen");
+            toggleViewerFsBtn.textContent = "Schermo intero";
             viewerSection.classList.add("hidden");
             viewerFrame.srcdoc = "";
         });
@@ -862,6 +833,7 @@
         });
 
         function resetForm() {
+            exitLocalOverlays();
             editingIdInput.value = "";
             nameInput.value = "";
             visibilitySelect.value = "link";
