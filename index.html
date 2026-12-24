@@ -102,6 +102,38 @@
             border: 1px solid rgba(255, 255, 255, 0.25);
         }
 
+        .media-btn {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 42px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid #25d366;
+            background-color: #1db954;
+            color: #000000;
+            text-decoration: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(29, 185, 84, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .media-btn:hover {
+            background-color: #25d366;
+            border-color: #ffffff;
+            transform: translateY(-1px) scale(1.04);
+        }
+
+        .media-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+            margin-left: 1px;
+        }
+
         .bell-btn {
             position: absolute;
             right: 0;
@@ -224,6 +256,11 @@
 
     <div class="center-box">
         <div class="box-header">
+            <a href="frontemedia.html" class="media-btn" title="Fronte Media" aria-label="Vai a Fronte Media">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5.5v13l10.5-6.5L8 5.5z"></path>
+                </svg>
+            </a>
             <img src="logofronte.jpeg" alt="Logo" class="brand-logo">
             <button type="button" id="bell-btn" class="bell-btn" title="Notifica di Fronte" aria-label="Notifica di Fronte">🔔</button>
         </div>
