@@ -428,7 +428,8 @@
                         <label for="proj-visibility">Modalità condivisione</label>
                         <select id="proj-visibility">
                             <option value="link">Solo tramite link</option>
-                            <option value="public">Pubblicato (visibile solo ai 3 UID + link)</option>
+                            <option value="public">Solo per UID autorizzati</option>
+                            <option value="all">Pubblico per tutti (solo anteprima)</option>
                         </select>
                     </div>
 
@@ -474,7 +475,7 @@
 
                 <div class="editor-toolbar">
                     <button type="submit" id="save-btn" class="btn">Salva progetto</button>
-                    <button type="button" id="publish-btn" class="btn">Pubblica</button>
+                    <button type="button" id="publish-btn" class="btn">Pubblica per tutti</button>
                     <button type="button" id="preview-draft-btn" class="btn">Anteprima live</button>
                     <button type="button" id="reset-form-btn" class="btn">Nuovo progetto vuoto</button>
                 </div>
@@ -491,10 +492,10 @@
             </form>
         </div>
 
-        <div id="published-section" class="black-box hidden">
-            <h2 id="board-title">Lavori Pubblicati (Solo Autori)</h2>
+        <div id="published-section" class="black-box">
+            <h2 id="board-title">Lavori Pubblici</h2>
             <p id="board-subtitle" style="font-size: 0.9rem; color: rgba(255,255,255,0.7); margin-top: 4px;">
-                Visibili solo ai tre account autorizzati. Chi ha il link può aprire l'opera a schermo intero.
+                Tutti possono vedere i progetti pubblici e aprirne l'anteprima; solo gli autori possono modificarli.
             </p>
             <div id="projects-list" class="projects-grid">
                 <p style="color: rgba(255,255,255,0.7);">Caricamento progetti...</p>
@@ -605,6 +606,7 @@
             getDoc,
             deleteDoc,
             query,
+            where,
             orderBy,
             onSnapshot,
             serverTimestamp
@@ -636,6 +638,8 @@
         const authStatus = document.getElementById("auth-status");
         const editorSection = document.getElementById("editor-section");
         const publishedSection = document.getElementById("published-section");
+        const boardTitle = document.getElementById("board-title");
+        const boardSubtitle = document.getElementById("board-subtitle");
         const projectForm = document.getElementById("project-form");
         const editingIdInput = document.getElementById("editing-id");
         const nameInput = document.getElementById("proj-name");
@@ -760,10 +764,16 @@
             kioskFrame.srcdoc = buildArtworkHtml(proj);
         }
 
+        function getVisibilityLabel(visibility) {
+            if (visibility === "all") return "Pubblico per tutti (solo anteprima)";
+            if (visibility === "public") return "Solo per UID autorizzati";
+            return "Solo tramite link";
+        }
+
         function openProjectViewer(proj) {
             viewerSection.classList.remove("hidden");
             viewerTitle.textContent = proj.name || "Senza nome";
-            viewerInfo.textContent = `Stato: ${proj.enabled ? "Attivo" : "Spento"} • ${proj.visibility === "public" ? "Pubblicato (solo autori + link)" : "Solo link"}`;
+            viewerInfo.textContent = `Stato: ${proj.enabled ? "Attivo" : "Spento"} • ${getVisibilityLabel(proj.visibility)}`;
             viewerFrame.srcdoc = buildArtworkHtml(proj);
 
             activePythonCode = (proj.python || "").trim();
@@ -847,7 +857,7 @@
 
         resetFormBtn.addEventListener("click", resetForm);
 
-        async function saveProject(markPublished = false) {
+        async function saveProject(forcePublicForAll = false) {
             if (!isEditor || !currentUser) {
                 setStatus("Solo gli account autorizzati possono salvare progetti.", true);
                 return;
@@ -859,7 +869,7 @@
                 return;
             }
 
-            const visibility = markPublished ? "public" : visibilitySelect.value;
+            const visibility = forcePublicForAll ? "all" : visibilitySelect.value;
             const enabled = enabledSelect.value === "true";
             const existingId = editingIdInput.value.trim();
 
@@ -886,14 +896,14 @@
                     editingIdInput.value = docId;
                 }
 
-                if (markPublished) {
-                    visibilitySelect.value = "public";
+                if (forcePublicForAll) {
+                    visibilitySelect.value = "all";
                 }
 
                 setStatus(
-                    markPublished
-                        ? "Pubblicato nella tua sezione Pubblicati (visibile solo ai 3 UID e a chi ha il link)."
-                        : "Progetto salvato! Usa il link per aprirlo a schermo intero."
+                    visibility === "all"
+                        ? "Salvato come Pubblico per tutti: visibile e apribile in anteprima da tutti, modificabile solo dagli autori."
+                        : "Progetto salvato con la modalità di condivisione selezionata."
                 );
 
                 showShareLink(docId);
@@ -915,7 +925,7 @@
         function renderProjects(docs) {
             projectsList.innerHTML = "";
             if (!docs.length) {
-                projectsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Nessun progetto salvato al momento.</p>';
+                projectsList.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Nessun progetto disponibile al momento.</p>';
                 return;
             }
 
@@ -923,9 +933,12 @@
                 const card = document.createElement("div");
                 card.className = "project-card";
 
-                const pubTag = item.visibility === "public"
-                    ? '<span class="tag tag-published">Pubblicato (solo autori + link)</span>'
-                    : '<span class="tag">Solo Link</span>';
+                let visTag = '<span class="tag">Solo Link</span>';
+                if (item.visibility === "all") {
+                    visTag = '<span class="tag tag-published">Pubblico per tutti</span>';
+                } else if (item.visibility === "public") {
+                    visTag = '<span class="tag">Solo UID autorizzati</span>';
+                }
 
                 const stateTag = item.enabled
                     ? '<span class="tag">Link Attivo</span>'
@@ -935,7 +948,7 @@
                     <div>
                         <div class="project-title">${escapeHtml(item.name || "Senza nome")}</div>
                         <div class="project-meta">
-                            ${pubTag}
+                            ${visTag}
                             ${stateTag}
                         </div>
                     </div>
@@ -950,24 +963,6 @@
                 openBtn.textContent = "Anteprima";
                 openBtn.addEventListener("click", () => openProjectViewer(item));
                 actionsDiv.appendChild(openBtn);
-
-                const editBtn = document.createElement("button");
-                editBtn.type = "button";
-                editBtn.className = "btn btn-sm";
-                editBtn.textContent = "Modifica";
-                editBtn.addEventListener("click", () => {
-                    editingIdInput.value = item.id;
-                    nameInput.value = item.name || "";
-                    visibilitySelect.value = item.visibility || "link";
-                    enabledSelect.value = String(Boolean(item.enabled));
-                    htmlInput.value = item.html || "";
-                    cssInput.value = item.css || "";
-                    jsInput.value = item.js || "";
-                    pyInput.value = item.python || "";
-                    showShareLink(item.id);
-                    editorSection.scrollIntoView({ behavior: "smooth" });
-                });
-                actionsDiv.appendChild(editBtn);
 
                 const linkBtn = document.createElement("button");
                 linkBtn.type = "button";
@@ -984,38 +979,59 @@
                 });
                 actionsDiv.appendChild(linkBtn);
 
-                const toggleBtn = document.createElement("button");
-                toggleBtn.type = "button";
-                toggleBtn.className = "btn btn-sm btn-warn";
-                toggleBtn.textContent = item.enabled ? "Spegni" : "Accendi";
-                toggleBtn.addEventListener("click", async () => {
-                    try {
-                        await setDoc(doc(db, "developingArtProjects", item.id), {
-                            enabled: !item.enabled,
-                            updatedAt: serverTimestamp()
-                        }, { merge: true });
-                    } catch (err) {
-                        setStatus("Errore cambio stato: " + err.message, true);
-                    }
-                });
-                actionsDiv.appendChild(toggleBtn);
+                // Solo i 3 UID autorizzati possono modificare, accendere/spegnere o eliminare
+                if (isEditor) {
+                    const editBtn = document.createElement("button");
+                    editBtn.type = "button";
+                    editBtn.className = "btn btn-sm";
+                    editBtn.textContent = "Modifica";
+                    editBtn.addEventListener("click", () => {
+                        editingIdInput.value = item.id;
+                        nameInput.value = item.name || "";
+                        visibilitySelect.value = item.visibility || "link";
+                        enabledSelect.value = String(Boolean(item.enabled));
+                        htmlInput.value = item.html || "";
+                        cssInput.value = item.css || "";
+                        jsInput.value = item.js || "";
+                        pyInput.value = item.python || "";
+                        showShareLink(item.id);
+                        editorSection.scrollIntoView({ behavior: "smooth" });
+                    });
+                    actionsDiv.appendChild(editBtn);
 
-                const delBtn = document.createElement("button");
-                delBtn.type = "button";
-                delBtn.className = "btn btn-sm btn-danger";
-                delBtn.textContent = "Elimina";
-                delBtn.addEventListener("click", async () => {
-                    if (!confirm(`Eliminare definitivamente "${item.name}"?`)) return;
-                    try {
-                        await deleteDoc(doc(db, "developingArtProjects", item.id));
-                        if (editingIdInput.value === item.id) {
-                            resetForm();
+                    const toggleBtn = document.createElement("button");
+                    toggleBtn.type = "button";
+                    toggleBtn.className = "btn btn-sm btn-warn";
+                    toggleBtn.textContent = item.enabled ? "Spegni" : "Accendi";
+                    toggleBtn.addEventListener("click", async () => {
+                        try {
+                            await setDoc(doc(db, "developingArtProjects", item.id), {
+                                enabled: !item.enabled,
+                                updatedAt: serverTimestamp()
+                            }, { merge: true });
+                        } catch (err) {
+                            setStatus("Errore cambio stato: " + err.message, true);
                         }
-                    } catch (err) {
-                        setStatus("Errore eliminazione: " + err.message, true);
-                    }
-                });
-                actionsDiv.appendChild(delBtn);
+                    });
+                    actionsDiv.appendChild(toggleBtn);
+
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "btn btn-sm btn-danger";
+                    delBtn.textContent = "Elimina";
+                    delBtn.addEventListener("click", async () => {
+                        if (!confirm(`Eliminare definitivamente "${item.name}"?`)) return;
+                        try {
+                            await deleteDoc(doc(db, "developingArtProjects", item.id));
+                            if (editingIdInput.value === item.id) {
+                                resetForm();
+                            }
+                        } catch (err) {
+                            setStatus("Errore eliminazione: " + err.message, true);
+                        }
+                    });
+                    actionsDiv.appendChild(delBtn);
+                }
 
                 projectsList.appendChild(card);
             });
@@ -1035,20 +1051,33 @@
                 unsubscribeBoard = null;
             }
 
-            if (!isEditor) {
-                publishedSection.classList.add("hidden");
-                return;
-            }
-
             publishedSection.classList.remove("hidden");
-            const q = query(projectsCol, orderBy("updatedAt", "desc"));
-            unsubscribeBoard = onSnapshot(q, (snap) => {
-                const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderProjects(list);
-            }, (err) => {
-                console.error(err);
-                projectsList.innerHTML = `<p class="msg-err">Errore caricamento: ${escapeHtml(err.message)}</p>`;
-            });
+
+            if (isEditor) {
+                boardTitle.textContent = "Tutti i Progetti (Solo Autori)";
+                boardSubtitle.textContent = "Gestisci tutti i progetti: Solo link, Solo UID autorizzati oppure Pubblico per tutti (solo anteprima).";
+                const q = query(projectsCol, orderBy("updatedAt", "desc"));
+                unsubscribeBoard = onSnapshot(q, (snap) => {
+                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderProjects(list);
+                }, (err) => {
+                    console.error(err);
+                    projectsList.innerHTML = `<p class="msg-err">Errore caricamento: ${escapeHtml(err.message)}</p>`;
+                });
+            } else {
+                boardTitle.textContent = "Pubblico per tutti";
+                boardSubtitle.textContent = "Puoi vedere l'anteprima di questi progetti, ma non modificarli.";
+                const q = query(projectsCol, where("visibility", "==", "all"));
+                unsubscribeBoard = onSnapshot(q, (snap) => {
+                    const list = snap.docs
+                        .map(d => ({ id: d.id, ...d.data() }))
+                        .filter(item => item.enabled !== false);
+                    renderProjects(list);
+                }, (err) => {
+                    console.error(err);
+                    projectsList.innerHTML = `<p class="msg-err">Errore caricamento: ${escapeHtml(err.message)}</p>`;
+                });
+            }
         }
 
         async function checkSharedProjectParam() {
@@ -1079,13 +1108,13 @@
             isEditor = Boolean(user && ALLOWED_UIDS.includes(user.uid));
 
             if (!user) {
-                authStatus.textContent = "Ospite (accesso solo tramite link diretto)";
+                authStatus.textContent = "Ospite (puoi vedere i progetti pubblici per tutti)";
                 editorSection.classList.add("hidden");
             } else if (isEditor) {
                 authStatus.textContent = `Autore abilitato (${user.displayName || user.uid.slice(0, 6)})`;
                 editorSection.classList.remove("hidden");
             } else {
-                authStatus.textContent = `Account: ${user.displayName || user.email || "Utente"}`;
+                authStatus.textContent = `Account: ${user.displayName || user.email || "Utente"} (solo anteprima)`;
                 editorSection.classList.add("hidden");
             }
 
