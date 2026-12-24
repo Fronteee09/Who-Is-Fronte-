@@ -33,6 +33,41 @@
             width: 100%;
             height: 100%;
             z-index: 1;
+            pointer-events: none;
+        }
+
+        .welcome-toast {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            background-color: rgba(0, 0, 0, 0.94);
+            border: 1px solid rgba(29, 185, 84, 0.6);
+            border-radius: 10px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+            font-size: 0.95rem;
+            max-width: calc(100vw - 24px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .welcome-toast.hide {
+            opacity: 0;
+            transform: translate(-50%, -10px);
+            pointer-events: none;
+        }
+
+        .toast-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            flex-shrink: 0;
         }
 
         .center-box {
@@ -47,7 +82,16 @@
             flex-direction: column;
             gap: 16px;
             min-width: 280px;
+            max-width: calc(100vw - 24px);
             text-align: center;
+        }
+
+        .box-header {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 4px;
         }
 
         .brand-logo {
@@ -55,8 +99,32 @@
             height: 72px;
             object-fit: cover;
             border-radius: 12px;
-            margin: 0 auto 4px;
             border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .bell-btn {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background-color: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .bell-btn:hover {
+            background-color: #1db954;
+            border-color: #1db954;
+            color: #000000;
+            transform: translateY(-1px);
         }
 
         .nav-btn {
@@ -80,21 +148,138 @@
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(29, 185, 84, 0.4);
         }
+
+        .chat-box {
+            display: none;
+            margin-top: 6px;
+            padding: 12px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            text-align: left;
+        }
+
+        .chat-box.open {
+            display: block;
+        }
+
+        .chat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-close {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.75);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0 4px;
+        }
+
+        .chat-close:hover {
+            color: #ffffff;
+        }
+
+        .chat-message {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .chat-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            flex-shrink: 0;
+        }
+
+        .chat-bubble {
+            background-color: rgba(29, 185, 84, 0.2);
+            border: 1px solid rgba(29, 185, 84, 0.45);
+            color: #ffffff;
+            padding: 9px 12px;
+            border-radius: 12px 12px 12px 3px;
+            font-size: 0.9rem;
+            line-height: 1.35;
+        }
     </style>
 </head>
 <body>
 
+    <div id="welcome-toast" class="welcome-toast" role="status" aria-live="polite">
+        <img src="logofronte.jpeg" alt="Fronte" class="toast-avatar">
+        <span>Buon Natale da Fronte!</span>
+    </div>
+
     <canvas id="bg-canvas"></canvas>
 
     <div class="center-box">
-        <img src="logofronte.jpeg" alt="Logo" class="brand-logo">
+        <div class="box-header">
+            <img src="logofronte.jpeg" alt="Logo" class="brand-logo">
+            <button type="button" id="bell-btn" class="bell-btn" title="Notifica di Fronte" aria-label="Notifica di Fronte">🔔</button>
+        </div>
+
         <a href="whoiam.html" class="nav-btn">Who I am</a>
         <a href="developingart.html" class="nav-btn">Developing Art</a>
         <a href="writing.html" class="nav-btn">Writing</a>
         <a href="account.html" class="nav-btn">account</a>
+
+        <div id="chat-box" class="chat-box" aria-live="polite">
+            <div class="chat-top">
+                <span>Chat • Fronte</span>
+                <button type="button" id="chat-close" class="chat-close" aria-label="Chiudi chat">✕</button>
+            </div>
+            <div class="chat-message">
+                <img src="logofronte.jpeg" alt="Fronte" class="chat-avatar">
+                <div class="chat-bubble">Fronte ti ha augurato buon natale!</div>
+            </div>
+        </div>
     </div>
 
     <script>
+        const welcomeToast = document.getElementById('welcome-toast');
+        setTimeout(() => {
+            welcomeToast.classList.add('hide');
+        }, 4000);
+
+        const bellBtn = document.getElementById('bell-btn');
+        const chatBox = document.getElementById('chat-box');
+        const chatClose = document.getElementById('chat-close');
+
+        async function triggerFronteNotification() {
+            chatBox.classList.add('open');
+
+            if ('Notification' in window) {
+                try {
+                    if (Notification.permission === 'default') {
+                        await Notification.requestPermission();
+                    }
+                    if (Notification.permission === 'granted') {
+                        new Notification('Fronte', {
+                            body: 'Fronte ti ha augurato buon natale!',
+                            icon: 'logofronte.jpeg'
+                        });
+                    }
+                } catch (_) {
+                    // Se il browser blocca la notifica di sistema, resta aperta la chat in pagina
+                }
+            }
+        }
+
+        bellBtn.addEventListener('click', triggerFronteNotification);
+        chatClose.addEventListener('click', () => {
+            chatBox.classList.remove('open');
+        });
+
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
 
