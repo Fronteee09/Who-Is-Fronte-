@@ -231,7 +231,6 @@
             line-height: 1.4;
         }
 
-        /* Schermo intero per un singolo riquadro codice */
         .code-box.code-fullscreen {
             position: fixed;
             inset: 0;
@@ -255,7 +254,6 @@
             resize: none;
         }
 
-        /* Schermo intero per l'anteprima */
         #viewer-section.viewer-fullscreen {
             position: fixed;
             inset: 0;
@@ -364,6 +362,14 @@
         .btn-sm {
             padding: 6px 10px;
             font-size: 0.82rem;
+        }
+
+        .bottom-create-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
         .status-msg {
@@ -501,6 +507,11 @@
             <div id="projects-list" class="projects-grid">
                 <p style="color: rgba(255,255,255,0.7);">Caricamento progetti...</p>
             </div>
+        </div>
+
+        <div class="black-box bottom-create-bar">
+            <button type="button" id="disabled-create-btn" class="btn">Crea nuovo progetto</button>
+            <span id="disabled-create-msg" class="status-msg" style="margin-top: 0;"></span>
         </div>
     </div>
 
@@ -666,12 +677,20 @@
         const pythonOutput = document.getElementById("python-output");
 
         const projectsList = document.getElementById("projects-list");
+        const disabledCreateBtn = document.getElementById("disabled-create-btn");
+        const disabledCreateMsg = document.getElementById("disabled-create-msg");
 
         let currentUser = null;
         let isEditor = false;
         let unsubscribeBoard = null;
         let activePythonCode = "";
         let pyodideInstance = null;
+
+        // Pulsante in basso: non crea realmente un nuovo progetto
+        disabledCreateBtn.addEventListener("click", () => {
+            disabledCreateMsg.textContent = "La creazione di un nuovo progetto non è disponibile.";
+            disabledCreateMsg.className = "status-msg msg-err";
+        });
 
         function exitLocalOverlays() {
             viewerSection.classList.remove("viewer-fullscreen");
