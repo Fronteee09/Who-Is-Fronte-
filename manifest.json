@@ -1,0 +1,25 @@
+{
+  "name": "Portfolio",
+  "short_name": "Portfolio",
+  "description": "Portfolio personale, Developing Art e Who I am",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b4d1b",
+  "theme_color": "#0b4d1b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "logofronte.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "logofronte.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
