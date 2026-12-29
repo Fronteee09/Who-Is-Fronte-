@@ -183,6 +183,81 @@
             margin-top: 8px;
         }
 
+        .search-bar-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+            align-items: center;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 36px 10px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 0.94rem;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .search-input:focus {
+            border-color: #1db954;
+            background-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 4px;
+            display: none;
+        }
+
+        .search-clear-btn.visible {
+            display: inline-block;
+        }
+
+        .search-filter-select {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 0.9rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .search-filter-select option {
+            background: #111827;
+            color: #ffffff;
+        }
+
+        .search-count {
+            font-size: 0.84rem;
+            color: rgba(255, 255, 255, 0.65);
+            margin-top: 8px;
+        }
+
         .feed {
             display: flex;
             flex-direction: column;
@@ -459,8 +534,30 @@
         <div class="black-box">
             <h2>Bacheca Fronte Media</h2>
             <p style="font-size: 0.88rem; color: rgba(255,255,255,0.7); margin-top: 4px;">
-                Solo gli UID autorizzati possono pubblicare; tutti possono vedere video/immagini, leggere le descrizioni e mettere o togliere like.
+                Solo gli UID autorizzati possono pubblicare; tutti possono cercare, vedere video/immagini, leggere le descrizioni e mettere o togliere like.
             </p>
+
+            <div class="search-bar-row">
+                <div class="search-input-wrap">
+                    <input
+                        type="search"
+                        id="search-posts-input"
+                        class="search-input"
+                        placeholder="Cerca per messaggio, titolo, descrizione o pagina..."
+                        aria-label="Cerca post in Fronte Media"
+                    >
+                    <button type="button" id="search-clear-btn" class="search-clear-btn" title="Svuota ricerca">✕</button>
+                </div>
+
+                <select id="search-filter-select" class="search-filter-select" aria-label="Filtra per tipo">
+                    <option value="all">Tutti i post</option>
+                    <option value="video">Solo video</option>
+                    <option value="image">Solo immagini</option>
+                    <option value="page">Con pagina HTML</option>
+                </select>
+            </div>
+            <div id="search-results-count" class="search-count"></div>
+
             <div id="posts-feed" class="feed">
                 <p style="color: rgba(255,255,255,0.7);">Caricamento post...</p>
             </div>
@@ -610,6 +707,10 @@
         const clearPageBtn = document.getElementById("clear-page-btn");
         const draftPageFrame = document.getElementById("draft-page-frame");
         const composerMsg = document.getElementById("composer-msg");
+        const searchPostsInput = document.getElementById("search-posts-input");
+        const searchClearBtn = document.getElementById("search-clear-btn");
+        const searchFilterSelect = document.getElementById("search-filter-select");
+        const searchResultsCount = document.getElementById("search-results-count");
         const postsFeed = document.getElementById("posts-feed");
 
         let currentUser = null;
@@ -922,31 +1023,82 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
             localMap[post.id] = nextLiked;
             setLocalLikedMap(localMap);
 
-            if (currentUser) {
-                const baseLikedBy = Array.isArray(post.likedBy) ? [...post.likedBy] : [];
-                const nextLikedBy = nextLiked
-                    ? Array.from(new Set([...baseLikedBy, actorKey]))
-                    : baseLikedBy.filter((id) => id !== actorKey);
-                const nextCount = Math.max(0, nextLikedBy.length);
+            const baseLikedBy = Array.isArray(post.likedBy) ? [...post.likedBy] : [];
+            const nextLikedBy = nextLiked
+                ? Array.from(new Set([...baseLikedBy, actorKey]))
+                : baseLikedBy.filter((id) => id !== actorKey);
+            const nextCount = Math.max(0, nextLikedBy.length);
 
-                try {
-                    await updateDoc(doc(db, "fronteMediaPosts", post.id), {
-                        likedBy: nextLikedBy,
-                        likesCount: nextCount
-                    });
-                } catch (_) {
-                    // Se un utente ospite non ha permessi di scrittura su Firestore, resta aggiornato localmente
-                    renderPosts(latestPosts);
-                }
-            } else {
-                renderPosts(latestPosts);
+            try {
+                await updateDoc(doc(db, "fronteMediaPosts", post.id), {
+                    likedBy: nextLikedBy,
+                    likesCount: nextCount
+                });
+            } catch (_) {
+                updateFeedView();
             }
         }
+
+        function getFilteredPosts() {
+            const term = (searchPostsInput.value || "").trim().toLowerCase();
+            const typeFilter = searchFilterSelect.value;
+
+            return latestPosts.filter((post) => {
+                const rawUrl = post.mediaUrl || post.imageUrl || "";
+                const kind = resolveMediaKind(rawUrl, post.mediaKind || "auto");
+                const hasPage = Boolean(post.page && (post.page.html || post.page.css || post.page.js));
+
+                if (typeFilter === "video" && kind !== "video") return false;
+                if (typeFilter === "image" && kind !== "image") return false;
+                if (typeFilter === "page" && !hasPage) return false;
+
+                if (!term) return true;
+
+                const haystack = [
+                    post.text || "",
+                    post.mediaTitle || "",
+                    post.mediaDescription || "",
+                    post.page?.title || ""
+                ].join(" ").toLowerCase();
+
+                return haystack.includes(term);
+            });
+        }
+
+        function updateFeedView() {
+            const filtered = getFilteredPosts();
+            const term = (searchPostsInput.value || "").trim();
+            const typeFilter = searchFilterSelect.value;
+
+            searchClearBtn.classList.toggle("visible", term.length > 0);
+
+            if (term || typeFilter !== "all") {
+                searchResultsCount.textContent = filtered.length === 1
+                    ? "1 risultato trovato"
+                    : `${filtered.length} risultati trovati`;
+            } else {
+                searchResultsCount.textContent = "";
+            }
+
+            renderPosts(filtered);
+        }
+
+        searchPostsInput.addEventListener("input", updateFeedView);
+        searchFilterSelect.addEventListener("change", updateFeedView);
+        searchClearBtn.addEventListener("click", () => {
+            searchPostsInput.value = "";
+            searchFilterSelect.value = "all";
+            searchPostsInput.focus();
+            updateFeedView();
+        });
 
         function renderPosts(items) {
             postsFeed.innerHTML = "";
             if (!items.length) {
-                postsFeed.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Nessun post pubblicato al momento.</p>';
+                const hasFilter = Boolean((searchPostsInput.value || "").trim() || searchFilterSelect.value !== "all");
+                postsFeed.innerHTML = hasFilter
+                    ? '<p style="color: rgba(255,255,255,0.7);">Nessun post corrisponde alla ricerca.</p>'
+                    : '<p style="color: rgba(255,255,255,0.7);">Nessun post pubblicato al momento.</p>';
                 return;
             }
 
@@ -1085,7 +1237,7 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
         const q = query(postsCol, orderBy("createdAt", "desc"));
         onSnapshot(q, (snap) => {
             latestPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            renderPosts(latestPosts);
+            updateFeedView();
         }, (err) => {
             console.error(err);
             postsFeed.innerHTML = `<p class="msg-err">Errore caricamento post: ${escapeHtml(err.message)}</p>`;
@@ -1102,7 +1254,7 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
                 authStatus.textContent = user ? "Lettura e like" : "Ospite (lettura e like)";
                 composerSection.classList.add("hidden");
             }
-            renderPosts(latestPosts);
+            updateFeedView();
         });
     </script>
 </body>
