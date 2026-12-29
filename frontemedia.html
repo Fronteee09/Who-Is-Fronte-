@@ -35,7 +35,7 @@
         .page-container {
             position: relative;
             z-index: 2;
-            max-width: 960px;
+            max-width: 980px;
             margin: 0 auto;
             padding: 28px 20px 60px;
             display: flex;
@@ -109,6 +109,13 @@
             font-size: 0.82rem;
         }
 
+        .btn-like.liked {
+            background-color: rgba(29, 185, 84, 0.22);
+            border-color: #1db954;
+            color: #7ef2a5;
+            font-weight: 600;
+        }
+
         .btn-danger:hover {
             background-color: #e63946;
             border-color: #e63946;
@@ -127,7 +134,7 @@
             color: rgba(255, 255, 255, 0.82);
         }
 
-        .field input, .field textarea {
+        .field input, .field textarea, .field select {
             width: 100%;
             padding: 10px 12px;
             border-radius: 6px;
@@ -138,7 +145,12 @@
             outline: none;
         }
 
-        .field input:focus, .field textarea:focus {
+        .field select option {
+            background: #111827;
+            color: #ffffff;
+        }
+
+        .field input:focus, .field textarea:focus, .field select:focus {
             border-color: #1db954;
         }
 
@@ -157,7 +169,7 @@
 
         .code-grid textarea {
             font-family: Consolas, Monaco, 'Courier New', monospace;
-            min-height: 120px;
+            min-height: 110px;
             font-size: 0.84rem;
             line-height: 1.35;
         }
@@ -174,8 +186,8 @@
         .feed {
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            margin-top: 12px;
+            gap: 16px;
+            margin-top: 14px;
         }
 
         .msg-card {
@@ -184,8 +196,8 @@
             align-items: flex-start;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 10px;
-            padding: 14px;
+            border-radius: 12px;
+            padding: 15px;
         }
 
         .msg-avatar {
@@ -226,12 +238,87 @@
         .msg-image {
             display: block;
             max-width: 100%;
-            max-height: 360px;
+            max-height: 380px;
             border-radius: 8px;
             margin-top: 10px;
             border: 1px solid rgba(255, 255, 255, 0.18);
             object-fit: contain;
             background: rgba(0, 0, 0, 0.35);
+        }
+
+        .yt-player-box {
+            margin-top: 12px;
+            background: #0d1117;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .yt-video-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000000;
+        }
+
+        .yt-video-stage iframe,
+        .yt-video-stage video {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        .yt-controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #161b22;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .yt-seek {
+            flex: 1;
+            min-width: 120px;
+            accent-color: #1db954;
+            cursor: pointer;
+        }
+
+        .yt-time {
+            font-size: 0.8rem;
+            color: #d1d5db;
+            white-space: nowrap;
+        }
+
+        .yt-speed-select {
+            background: #0d1117;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.82rem;
+        }
+
+        .media-meta-below {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .media-title-below {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .media-desc-below {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #d1d5db;
+            white-space: pre-wrap;
         }
 
         .msg-page-box {
@@ -257,6 +344,16 @@
             border: none;
             background: #ffffff;
             display: block;
+        }
+
+        .post-footer-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .status-msg {
@@ -293,13 +390,32 @@
 
             <form id="post-form">
                 <div class="field">
-                    <label for="post-text">Messaggio *</label>
-                    <textarea id="post-text" rows="3" placeholder="Scrivi il messaggio come Fronte..." required></textarea>
+                    <label for="post-text">Messaggio breve *</label>
+                    <textarea id="post-text" rows="2" placeholder="Scrivi il messaggio come Fronte..." required></textarea>
                 </div>
 
                 <div class="field">
-                    <label for="post-image-url">Link immagine allegata (facoltativo, https:// o http://)</label>
-                    <input type="url" id="post-image-url" placeholder="https://esempio.it/immagine.jpg">
+                    <label for="media-type-select">Tipo allegato media (facoltativo)</label>
+                    <select id="media-type-select">
+                        <option value="auto">Rileva automaticamente (Immagine o Video)</option>
+                        <option value="image">Immagine</option>
+                        <option value="video">Video (YouTube, Vimeo o link video)</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="post-media-url">Link immagine o video (https:// o http://)</label>
+                    <input type="url" id="post-media-url" placeholder="https://www.youtube.com/watch?v=... oppure https://esempio.it/video.mp4 o immagine.jpg">
+                </div>
+
+                <div class="field">
+                    <label for="media-title-input">Titolo media (mostrato sotto il video/immagine)</label>
+                    <input type="text" id="media-title-input" placeholder="Es. Episodio 1 - Anteprima" maxlength="140">
+                </div>
+
+                <div class="field">
+                    <label for="media-desc-input">Descrizione approfondita</label>
+                    <textarea id="media-desc-input" rows="4" placeholder="Scrivi qui la descrizione approfondita del video o del contenuto..."></textarea>
                 </div>
 
                 <div class="field" style="margin-top: 14px;">
@@ -343,7 +459,7 @@
         <div class="black-box">
             <h2>Bacheca Fronte Media</h2>
             <p style="font-size: 0.88rem; color: rgba(255,255,255,0.7); margin-top: 4px;">
-                Solo gli account autorizzati possono pubblicare nuovi post; tutti possono leggerli e vedere l'anteprima.
+                Solo gli UID autorizzati possono pubblicare; tutti possono vedere video/immagini, leggere le descrizioni e mettere o togliere like.
             </p>
             <div id="posts-feed" class="feed">
                 <p style="color: rgba(255,255,255,0.7);">Caricamento post...</p>
@@ -448,6 +564,7 @@
             getFirestore,
             collection,
             addDoc,
+            updateDoc,
             deleteDoc,
             doc,
             query,
@@ -481,7 +598,10 @@
         const composerSection = document.getElementById("composer-section");
         const postForm = document.getElementById("post-form");
         const postTextInput = document.getElementById("post-text");
-        const postImageUrlInput = document.getElementById("post-image-url");
+        const mediaTypeSelect = document.getElementById("media-type-select");
+        const postMediaUrlInput = document.getElementById("post-media-url");
+        const mediaTitleInput = document.getElementById("media-title-input");
+        const mediaDescInput = document.getElementById("media-desc-input");
         const pageTitleInput = document.getElementById("page-title");
         const pageHtmlInput = document.getElementById("page-html");
         const pageCssInput = document.getElementById("page-css");
@@ -494,6 +614,28 @@
 
         let currentUser = null;
         let isEditor = false;
+        let latestPosts = [];
+
+        function getVisitorId() {
+            let vid = localStorage.getItem("fronte_visitor_id");
+            if (!vid) {
+                vid = "guest_" + Math.random().toString(36).slice(2, 11);
+                localStorage.setItem("fronte_visitor_id", vid);
+            }
+            return vid;
+        }
+
+        function getLocalLikedMap() {
+            try {
+                return JSON.parse(localStorage.getItem("fronte_media_likes") || "{}");
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function setLocalLikedMap(map) {
+            localStorage.setItem("fronte_media_likes", JSON.stringify(map));
+        }
 
         function setComposerMsg(msg, isErr = false) {
             composerMsg.textContent = msg;
@@ -502,6 +644,33 @@
 
         function isSafeHttpUrl(url) {
             return /^https?:\/\/.+/i.test((url || "").trim());
+        }
+
+        function extractYouTubeId(url) {
+            const match = (url || "").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+            return match ? match[1] : null;
+        }
+
+        function extractVimeoId(url) {
+            const match = (url || "").match(/vimeo\.com\/(?:video\/)?(\d+)/);
+            return match ? match[1] : null;
+        }
+
+        function resolveMediaKind(url, mode) {
+            if (!isSafeHttpUrl(url)) return "none";
+            if (mode === "image" || mode === "video") return mode;
+            if (extractYouTubeId(url) || extractVimeoId(url) || /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(url)) {
+                return "video";
+            }
+            return "image";
+        }
+
+        function formatSec(sec) {
+            if (!Number.isFinite(sec) || sec < 0) return "0:00";
+            const total = Math.floor(sec);
+            const m = Math.floor(total / 60);
+            const s = total % 60;
+            return `${m}:${String(s).padStart(2, "0")}`;
         }
 
         function buildPageHtml(htmlCode, cssCode, jsCode) {
@@ -567,11 +736,15 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
                 return;
             }
 
-            const imageUrl = postImageUrlInput.value.trim();
-            if (imageUrl && !isSafeHttpUrl(imageUrl)) {
-                setComposerMsg("Il link dell'immagine deve iniziare con http:// o https://.", true);
+            const mediaUrl = postMediaUrlInput.value.trim();
+            if (mediaUrl && !isSafeHttpUrl(mediaUrl)) {
+                setComposerMsg("Il link media deve iniziare con http:// o https://.", true);
                 return;
             }
+
+            const mediaKind = resolveMediaKind(mediaUrl, mediaTypeSelect.value);
+            const mediaTitle = mediaTitleInput.value.trim();
+            const mediaDescription = mediaDescInput.value.trim();
 
             const pageIncluded = hasPageCode();
             const pageData = pageIncluded ? {
@@ -584,14 +757,23 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
             try {
                 await addDoc(postsCol, {
                     text,
-                    imageUrl: imageUrl || "",
+                    mediaUrl: mediaUrl || "",
+                    imageUrl: mediaKind === "image" ? mediaUrl : "",
+                    mediaKind,
+                    mediaTitle,
+                    mediaDescription,
+                    likesCount: 0,
+                    likedBy: [],
                     page: pageData,
                     authorUid: currentUser.uid,
                     createdAt: serverTimestamp()
                 });
 
                 postTextInput.value = "";
-                postImageUrlInput.value = "";
+                postMediaUrlInput.value = "";
+                mediaTitleInput.value = "";
+                mediaDescInput.value = "";
+                mediaTypeSelect.value = "auto";
                 clearPageBtn.click();
                 setComposerMsg("Post pubblicato!");
             } catch (err) {
@@ -608,12 +790,168 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
                 .replace(/"/g, "&quot;");
         }
 
+        function buildYouTubeStyleVideoBlock(post, url) {
+            const box = document.createElement("div");
+            box.className = "yt-player-box";
+
+            const stage = document.createElement("div");
+            stage.className = "yt-video-stage";
+
+            const ytId = extractYouTubeId(url);
+            const vimeoId = extractVimeoId(url);
+
+            if (ytId) {
+                const iframe = document.createElement("iframe");
+                iframe.src = `https://www.youtube.com/embed/${ytId}`;
+                iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+                iframe.allowFullscreen = true;
+                stage.appendChild(iframe);
+                box.appendChild(stage);
+            } else if (vimeoId) {
+                const iframe = document.createElement("iframe");
+                iframe.src = `https://player.vimeo.com/video/${vimeoId}`;
+                iframe.allow = "autoplay; fullscreen; picture-in-picture";
+                iframe.allowFullscreen = true;
+                stage.appendChild(iframe);
+                box.appendChild(stage);
+            } else {
+                const video = document.createElement("video");
+                video.src = url;
+                video.preload = "metadata";
+                video.playsInline = true;
+                stage.appendChild(video);
+                box.appendChild(stage);
+
+                const controls = document.createElement("div");
+                controls.className = "yt-controls-bar";
+
+                const playBtn = document.createElement("button");
+                playBtn.type = "button";
+                playBtn.className = "btn btn-sm";
+                playBtn.textContent = "▶ Play";
+
+                const seek = document.createElement("input");
+                seek.type = "range";
+                seek.min = "0";
+                seek.max = "100";
+                seek.value = "0";
+                seek.step = "0.1";
+                seek.className = "yt-seek";
+                seek.setAttribute("aria-label", "Avanzamento video");
+
+                const timeLabel = document.createElement("span");
+                timeLabel.className = "yt-time";
+                timeLabel.textContent = "0:00 / 0:00";
+
+                const speedSelect = document.createElement("select");
+                speedSelect.className = "yt-speed-select";
+                speedSelect.setAttribute("aria-label", "Velocità riproduzione");
+                [0.5, 0.75, 1, 1.25, 1.5, 2].forEach((rate) => {
+                    const opt = document.createElement("option");
+                    opt.value = String(rate);
+                    opt.textContent = `${rate}x`;
+                    if (rate === 1) opt.selected = true;
+                    speedSelect.appendChild(opt);
+                });
+
+                playBtn.addEventListener("click", () => {
+                    if (video.paused) {
+                        video.play().catch(() => {});
+                    } else {
+                        video.pause();
+                    }
+                });
+
+                video.addEventListener("play", () => { playBtn.textContent = "⏸ Pausa"; });
+                video.addEventListener("pause", () => { playBtn.textContent = "▶ Play"; });
+
+                video.addEventListener("loadedmetadata", () => {
+                    timeLabel.textContent = `0:00 / ${formatSec(video.duration)}`;
+                });
+
+                video.addEventListener("timeupdate", () => {
+                    if (!video.duration) return;
+                    seek.value = String((video.currentTime / video.duration) * 100);
+                    timeLabel.textContent = `${formatSec(video.currentTime)} / ${formatSec(video.duration)}`;
+                });
+
+                seek.addEventListener("input", () => {
+                    if (!video.duration) return;
+                    video.currentTime = (Number(seek.value) / 100) * video.duration;
+                });
+
+                speedSelect.addEventListener("change", () => {
+                    video.playbackRate = Number(speedSelect.value) || 1;
+                });
+
+                controls.appendChild(playBtn);
+                controls.appendChild(seek);
+                controls.appendChild(timeLabel);
+                controls.appendChild(speedSelect);
+                box.appendChild(controls);
+            }
+
+            if (post.mediaTitle || post.mediaDescription) {
+                const below = document.createElement("div");
+                below.className = "media-meta-below";
+                if (post.mediaTitle) {
+                    const t = document.createElement("div");
+                    t.className = "media-title-below";
+                    t.textContent = post.mediaTitle;
+                    below.appendChild(t);
+                }
+                if (post.mediaDescription) {
+                    const d = document.createElement("div");
+                    d.className = "media-desc-below";
+                    d.textContent = post.mediaDescription;
+                    below.appendChild(d);
+                }
+                box.appendChild(below);
+            }
+
+            return box;
+        }
+
+        async function toggleLikePost(post) {
+            const actorKey = currentUser ? currentUser.uid : getVisitorId();
+            const localMap = getLocalLikedMap();
+            const currentlyLiked = Boolean(localMap[post.id]) ||
+                (Array.isArray(post.likedBy) && post.likedBy.includes(actorKey));
+
+            const nextLiked = !currentlyLiked;
+            localMap[post.id] = nextLiked;
+            setLocalLikedMap(localMap);
+
+            if (currentUser) {
+                const baseLikedBy = Array.isArray(post.likedBy) ? [...post.likedBy] : [];
+                const nextLikedBy = nextLiked
+                    ? Array.from(new Set([...baseLikedBy, actorKey]))
+                    : baseLikedBy.filter((id) => id !== actorKey);
+                const nextCount = Math.max(0, nextLikedBy.length);
+
+                try {
+                    await updateDoc(doc(db, "fronteMediaPosts", post.id), {
+                        likedBy: nextLikedBy,
+                        likesCount: nextCount
+                    });
+                } catch (_) {
+                    // Se un utente ospite non ha permessi di scrittura su Firestore, resta aggiornato localmente
+                    renderPosts(latestPosts);
+                }
+            } else {
+                renderPosts(latestPosts);
+            }
+        }
+
         function renderPosts(items) {
             postsFeed.innerHTML = "";
             if (!items.length) {
                 postsFeed.innerHTML = '<p style="color: rgba(255,255,255,0.7);">Nessun post pubblicato al momento.</p>';
                 return;
             }
+
+            const localMap = getLocalLikedMap();
+            const actorKey = currentUser ? currentUser.uid : getVisitorId();
 
             items.forEach((post) => {
                 const card = document.createElement("article");
@@ -653,13 +991,36 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
                 body.appendChild(header);
                 body.appendChild(textDiv);
 
-                if (post.imageUrl && isSafeHttpUrl(post.imageUrl)) {
+                const rawMediaUrl = post.mediaUrl || post.imageUrl || "";
+                const kind = resolveMediaKind(rawMediaUrl, post.mediaKind || "auto");
+
+                if (kind === "video" && isSafeHttpUrl(rawMediaUrl)) {
+                    body.appendChild(buildYouTubeStyleVideoBlock(post, rawMediaUrl));
+                } else if (kind === "image" && isSafeHttpUrl(rawMediaUrl)) {
                     const img = document.createElement("img");
-                    img.src = post.imageUrl;
-                    img.alt = "Allegato di Fronte";
+                    img.src = rawMediaUrl;
+                    img.alt = post.mediaTitle || "Allegato di Fronte";
                     img.className = "msg-image";
                     img.loading = "lazy";
                     body.appendChild(img);
+
+                    if (post.mediaTitle || post.mediaDescription) {
+                        const below = document.createElement("div");
+                        below.className = "media-meta-below";
+                        if (post.mediaTitle) {
+                            const t = document.createElement("div");
+                            t.className = "media-title-below";
+                            t.textContent = post.mediaTitle;
+                            below.appendChild(t);
+                        }
+                        if (post.mediaDescription) {
+                            const d = document.createElement("div");
+                            d.className = "media-desc-below";
+                            d.textContent = post.mediaDescription;
+                            below.appendChild(d);
+                        }
+                        body.appendChild(below);
+                    }
                 }
 
                 if (post.page && (post.page.html || post.page.css || post.page.js)) {
@@ -690,6 +1051,26 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
                     body.appendChild(pageBox);
                 }
 
+                const serverLikedBy = Array.isArray(post.likedBy) ? post.likedBy : [];
+                const serverCount = typeof post.likesCount === "number" ? post.likesCount : serverLikedBy.length;
+                const isLikedHere = Boolean(localMap[post.id]) || serverLikedBy.includes(actorKey);
+                const displayCount = Math.max(
+                    serverCount + (isLikedHere && !serverLikedBy.includes(actorKey) ? 1 : 0) - (!isLikedHere && serverLikedBy.includes(actorKey) ? 1 : 0),
+                    isLikedHere ? 1 : 0
+                );
+
+                const footer = document.createElement("div");
+                footer.className = "post-footer-actions";
+
+                const likeBtn = document.createElement("button");
+                likeBtn.type = "button";
+                likeBtn.className = "btn btn-sm btn-like" + (isLikedHere ? " liked" : "");
+                likeBtn.textContent = `${isLikedHere ? "♥" : "♡"} Like (${displayCount})`;
+                likeBtn.addEventListener("click", () => toggleLikePost(post));
+
+                footer.appendChild(likeBtn);
+                body.appendChild(footer);
+
                 const avatar = document.createElement("img");
                 avatar.src = "logofronte.jpeg";
                 avatar.alt = "Fronte";
@@ -703,8 +1084,8 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
 
         const q = query(postsCol, orderBy("createdAt", "desc"));
         onSnapshot(q, (snap) => {
-            const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            renderPosts(list);
+            latestPosts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderPosts(latestPosts);
         }, (err) => {
             console.error(err);
             postsFeed.innerHTML = `<p class="msg-err">Errore caricamento post: ${escapeHtml(err.message)}</p>`;
@@ -718,9 +1099,10 @@ document.body.innerHTML += '<pre style="color:#c00;">Errore JS: ' + err.message 
                 authStatus.textContent = "Fronte (Autore abilitato)";
                 composerSection.classList.remove("hidden");
             } else {
-                authStatus.textContent = user ? "Solo lettura / anteprima" : "Ospite (solo lettura)";
+                authStatus.textContent = user ? "Lettura e like" : "Ospite (lettura e like)";
                 composerSection.classList.add("hidden");
             }
+            renderPosts(latestPosts);
         });
     </script>
 </body>
