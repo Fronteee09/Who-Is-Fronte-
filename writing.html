@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Writing - Portfolio</title>
     <link rel="icon" type="image/jpeg" href="logofronte.jpeg">
+    <link rel="manifest" href="manifest.json">
 
     <style>
         * {
@@ -14,14 +15,10 @@
         }
 
         body, html {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+            min-height: 100%;
+            overflow-x: hidden;
             background-color: #0b4d1b;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             color: #ffffff;
         }
 
@@ -32,47 +29,425 @@
             width: 100%;
             height: 100%;
             z-index: 1;
+            pointer-events: none;
         }
 
-        .center-box {
+        .page-container {
             position: relative;
             z-index: 2;
-            background-color: rgba(0, 0, 0, 0.92);
-            padding: 36px 50px 40px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            text-align: center;
-            max-width: 90vw;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px 18px 60px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 20px;
+        }
+
+        .black-box {
+            background-color: rgba(12, 16, 20, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .brand-logo {
-            width: 56px;
-            height: 56px;
+            width: 38px;
+            height: 38px;
             object-fit: cover;
-            border-radius: 10px;
-            margin: 0 auto;
+            border-radius: 8px;
             border: 1px solid rgba(255, 255, 255, 0.25);
         }
 
-        .message {
-            font-size: 1.4rem;
-            line-height: 1.5;
-            letter-spacing: 0.4px;
+        .role-badge {
+            font-size: 0.84rem;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(29, 185, 84, 0.14);
+            border: 1px solid rgba(29, 185, 84, 0.45);
+            color: #b7f7cc;
         }
 
-        .back-link {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.65);
+        .btn {
             text-decoration: none;
-            transition: color 0.2s;
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .back-link:hover {
-            color: #1db954;
+        .btn:hover {
+            background-color: #1db954;
+            border-color: #1db954;
+            color: #000000;
+            font-weight: 600;
+        }
+
+        .btn-accent {
+            background-color: #e67e22;
+            border-color: #f39c12;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-publish {
+            background-color: #7c3aed;
+            border-color: #8b5cf6;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            background-color: #16a34a;
+            border-color: #22c55e;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-doc {
+            background-color: #2563eb;
+            border-color: #3b82f6;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-danger:hover {
+            background-color: #e63946;
+            border-color: #e63946;
+            color: #ffffff;
+        }
+
+        .editor-shell.fullscreen-mode {
+            position: fixed;
+            inset: 0;
+            z-index: 9500;
+            border-radius: 0;
+            border: none;
+            overflow-y: auto;
+            background: #0d1117;
+            padding: 16px;
+        }
+
+        .fs-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #161b22;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .fs-left, .fs-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 760px) {
+            .meta-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .field label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .field input, .field select {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .field select option {
+            background: #111827;
+            color: #ffffff;
+        }
+
+        .toolbar-panel {
+            background: #161b22;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toolbar-row input[type="number"] {
+            width: 66px;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #0d1117;
+            color: #ffffff;
+        }
+
+        .toolbar-row select {
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #0d1117;
+            color: #ffffff;
+            font-size: 0.84rem;
+        }
+
+        .workspace-layout {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 14px;
+            min-height: 430px;
+            margin-bottom: 14px;
+        }
+
+        .workspace-layout.pages-left {
+            grid-template-columns: 180px 1fr;
+        }
+
+        .workspace-layout:not(.pages-left) {
+            grid-template-columns: 1fr;
+        }
+
+        @media (max-width: 760px) {
+            .workspace-layout, .workspace-layout.pages-left {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .pages-sidebar {
+            background: #161b22;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .page-tab-btn {
+            width: 100%;
+            text-align: left;
+            padding: 9px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.04);
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.86rem;
+        }
+
+        .page-tab-btn.active {
+            background: #2563eb;
+            border-color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .sheet-stage {
+            background: #12171e;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow: auto;
+        }
+
+        .paper-sheet {
+            position: relative;
+            width: 100%;
+            max-width: 680px;
+            min-height: 390px;
+            background: #ffffff;
+            color: #111827;
+            border-radius: 6px;
+            padding: 24px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            transform-origin: top center;
+            transition: transform 0.15s ease;
+        }
+
+        .page-badge {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            background: #e5e7eb;
+            color: #374151;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .cover-banner {
+            margin-bottom: 14px;
+            border: 1px dashed #9ca3af;
+            border-radius: 8px;
+            padding: 10px;
+            background: #f9fafb;
+            text-align: center;
+        }
+
+        .cover-banner img {
+            max-width: 100%;
+            max-height: 210px;
+            object-fit: cover;
+            border-radius: 6px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .editor-canvas {
+            min-height: 240px;
+            outline: none;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .editor-canvas:empty::before {
+            content: "Scrivi qui il contenuto del tuo file...";
+            color: #6b7280;
+        }
+
+        .bottom-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .docs-drawer {
+            margin-top: 14px;
+            background: #161b22;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .published-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 14px;
+        }
+
+        .book-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .book-cover {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            background: #1f2937;
+            display: block;
+        }
+
+        .book-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .book-reader-box {
+            margin-top: 16px;
+            background: #ffffff;
+            color: #111827;
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        .status-msg {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            min-height: 20px;
+        }
+
+        .msg-ok { color: #22c55e; }
+        .msg-err { color: #f87171; }
+        .hidden { display: none !important; }
+
+        @media print {
+            body { background: #ffffff !important; }
+            #bg-canvas, .top-bar, .fs-top-bar, .toolbar-panel, .pages-sidebar, .bottom-bar, .docs-drawer, #published-books-section, .meta-row {
+                display: none !important;
+            }
+            .page-container, .black-box, .editor-shell, .workspace-layout, .sheet-stage {
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+            }
+            .paper-sheet {
+                box-shadow: none !important;
+                max-width: none !important;
+                transform: none !important;
+            }
         }
     </style>
 </head>
@@ -80,43 +455,179 @@
 
     <canvas id="bg-canvas"></canvas>
 
-    <div class="center-box">
-        <img src="logofronte.jpeg" alt="Logo" class="brand-logo">
-        <p class="message">I haven't found a pen yet! Wait for me!</p>
-        <a href="index.html" class="back-link">← Torna alla Home</a>
+    <div class="page-container">
+        <div class="black-box top-bar">
+            <div class="brand-title">
+                <img src="logofronte.jpeg" alt="Logo" class="brand-logo">
+                <h1>Writing</h1>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <span id="auth-status" class="role-badge">Controllo account...</span>
+                <a href="developingart.html" class="btn">Developing Art</a>
+                <a href="frontemedia.html" class="btn">Fronte Media</a>
+                <a href="account.html" class="btn">Account</a>
+                <a href="index.html" class="btn">← Home</a>
+            </div>
+        </div>
+
+        <div id="editor-shell" class="black-box editor-shell hidden">
+            <div class="fs-top-bar">
+                <div class="fs-left">
+                    <button type="button" id="toggle-pages-btn" class="btn btn-accent">⇄ Pagine sinistra</button>
+                    <button type="button" id="focus-bars-btn" class="btn btn-accent">⇅ Barre sopra / sotto</button>
+                    <button type="button" id="solo-sheet-btn" class="btn">⛶ Solo foglio</button>
+                </div>
+                <div class="fs-right">
+                    <span style="font-size:0.84rem; color:#d1d5db;">Zoom:</span>
+                    <button type="button" id="zoom-out-btn" class="btn">−</button>
+                    <input type="range" id="zoom-range" min="70" max="140" value="100" style="width:90px;">
+                    <button type="button" id="zoom-in-btn" class="btn">+</button>
+                    <span id="zoom-label" style="font-size:0.84rem; min-width:42px;">100%</span>
+                    <button type="button" id="toggle-fs-btn" class="btn">✕ Esci / Schermo intero</button>
+                </div>
+            </div>
+
+            <div class="meta-row">
+                <div class="field">
+                    <label for="doc-title">Titolo del documento / libro</label>
+                    <input type="text" id="doc-title" placeholder="Es. Campo dei ricordi [1°]" maxlength="140">
+                </div>
+                <div class="field">
+                    <label for="doc-cover-url">Link immagine di copertina (prima pagina)</label>
+                    <input type="url" id="doc-cover-url" placeholder="https://esempio.it/copertina.jpg">
+                </div>
+            </div>
+
+            <div id="format-toolbar" class="toolbar-panel">
+                <div class="toolbar-row">
+                    <button type="button" id="mode-text-btn" class="btn btn-accent">✎ Testo</button>
+                    <button type="button" id="insert-img-box-btn" class="btn">🖼 Box Immagine</button>
+                    <button type="button" id="insert-callout-btn" class="btn">💬 Testo volante</button>
+                    <button type="button" id="add-page-btn" class="btn">+ Nuova pagina</button>
+                    <button type="button" id="remove-page-btn" class="btn">− Pagina</button>
+                    <button type="button" id="cmd-bold" class="btn"><strong>B</strong></button>
+                    <button type="button" id="cmd-italic" class="btn"><em>I</em></button>
+                    <select id="font-family-select">
+                        <option value="inherit">Font</option>
+                        <option value="'Segoe UI', sans-serif">Sans</option>
+                        <option value="Georgia, serif">Serif</option>
+                        <option value="Consolas, monospace">Mono</option>
+                    </select>
+                </div>
+
+                <div class="toolbar-row">
+                    <select id="size-preset-select">
+                        <option value="13">Piccolo (13px)</option>
+                        <option value="16">Normale (16px)</option>
+                        <option value="20">Grande (20px)</option>
+                        <option value="26">Titolo (26px)</option>
+                    </select>
+                    <span style="font-size:0.82rem;">px:</span>
+                    <input type="number" id="custom-px-input" min="10" max="64" value="13">
+                    <button type="button" id="apply-px-btn" class="btn">OK</button>
+
+                    <select id="page-format-select">
+                        <option value="A5">Formato: A5</option>
+                        <option value="A4">Formato: A4</option>
+                        <option value="LIBRO">Formato: Libro</option>
+                    </select>
+
+                    <select id="style-preset-select">
+                        <option value="standard">Stile: Standard</option>
+                        <option value="narrative">Stile: Narrativo</option>
+                        <option value="notes">Stile: Appunti</option>
+                    </select>
+
+                    <button type="button" id="align-left-btn" class="btn">≡</button>
+                    <button type="button" id="align-center-btn" class="btn">≣</button>
+
+                    <label style="font-size:0.82rem;">Colore:</label>
+                    <input type="color" id="text-color-input" value="#111827">
+                </div>
+            </div>
+
+            <div id="workspace-layout" class="workspace-layout pages-left">
+                <aside id="pages-sidebar" class="pages-sidebar">
+                    <div style="font-size:0.78rem; letter-spacing:0.6px; color:#9ca3af; font-weight:600;">PAGINE</div>
+                    <div id="pages-tabs-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+                    <button type="button" id="sidebar-plus-btn" class="page-tab-btn" style="text-align:center; border-style:dashed;">+</button>
+                </aside>
+
+                <div class="sheet-stage">
+                    <div id="paper-sheet" class="paper-sheet">
+                        <span id="page-badge" class="page-badge">Pag. 1 • A5</span>
+                        <div id="cover-preview-box" class="cover-banner hidden">
+                            <img id="cover-preview-img" src="" alt="Copertina">
+                        </div>
+                        <div id="editor-canvas" class="editor-canvas" contenteditable="true"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bottom-action-bar" class="bottom-bar">
+                <button type="button" id="save-account-btn" class="btn btn-save">💾 Salva sull'Account</button>
+                <button type="button" id="publish-book-btn" class="btn btn-publish">🚀 Pubblica</button>
+                <button type="button" id="toggle-my-docs-btn" class="btn">📁 I miei documenti</button>
+                <button type="button" id="download-pdf-btn" class="btn btn-doc">📄 Scarica PDF</button>
+                <button type="button" id="download-doc-btn" class="btn btn-doc">📝 Scarica .DOC</button>
+                <button type="button" id="new-doc-btn" class="btn">+ Nuovo</button>
+            </div>
+
+            <div id="editor-status" class="status-msg"></div>
+
+            <div id="my-docs-drawer" class="docs-drawer hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <strong>Documenti salvati sull'Account (sincronizzati)</strong>
+                    <button type="button" id="close-my-docs-btn" class="btn">Chiudi</button>
+                </div>
+                <div id="my-docs-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+        </div>
+
+        <div id="published-books-section" class="black-box">
+            <h2>Libri Pubblicati</h2>
+            <p style="font-size:0.88rem; color:rgba(255,255,255,0.72); margin-top:4px;">
+                I libri pubblicati compaiono qui per tutti con la copertina in prima pagina.
+            </p>
+            <div id="published-books-list" class="published-grid">
+                <p style="color:rgba(255,255,255,0.7);">Caricamento libri...</p>
+            </div>
+
+            <div id="book-reader-box" class="book-reader-box hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; border-bottom:1px solid #e5e7eb; padding-bottom:10px;">
+                    <h3 id="reader-title" style="font-size:1.3rem;"></h3>
+                    <button type="button" id="close-reader-btn" class="btn" style="color:#111827; border-color:#9ca3af;">Chiudi lettura</button>
+                </div>
+                <div id="reader-cover" class="cover-banner hidden"></div>
+                <div id="reader-pages" style="display:flex; flex-direction:column; gap:18px; line-height:1.55;"></div>
+            </div>
+        </div>
     </div>
 
     <script>
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
-
-        let width, height;
-        let time = 0;
-
-        const snowCount = 150;
+        let width, height, time = 0;
+        const snowCount = 140;
         const snowflakes = [];
 
         function resize() {
             width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
+            height = canvas.height = Math.max(window.innerHeight, document.documentElement.scrollHeight);
         }
-
         window.addEventListener('resize', resize);
+        new ResizeObserver(resize).observe(document.body);
         resize();
 
-        function createSnowflake() {
-            return {
+        for (let i = 0; i < snowCount; i++) {
+            snowflakes.push({
                 x: Math.random() * width,
                 y: Math.random() * height,
                 radius: Math.random() * 3 + 1,
                 speedY: Math.random() * 1.5 + 0.5,
                 speedX: (Math.random() - 0.5) * 1.2,
                 opacity: Math.random() * 0.7 + 0.3
-            };
-        }
-
-        for (let i = 0; i < snowCount; i++) {
-            snowflakes.push(createSnowflake());
+            });
         }
 
         function drawFlag() {
@@ -125,15 +636,12 @@
                 const wave1 = Math.sin(x * 0.008 + time * 0.04) * 0.5;
                 const wave2 = Math.sin(x * 0.015 - time * 0.02) * 0.5;
                 const combinedWave = (wave1 + wave2) / 2;
-
                 const greenValue = Math.floor(110 + combinedWave * 55);
                 const redValue = Math.floor(15 + combinedWave * 15);
                 const blueValue = Math.floor(35 + combinedWave * 20);
-
                 ctx.fillStyle = `rgb(${redValue}, ${greenValue}, ${blueValue})`;
                 ctx.fillRect(x, 0, sliceWidth + 1, height);
             }
-
             const gradient = ctx.createLinearGradient(0, 0, width, height);
             const shift = (Math.sin(time * 0.015) + 1) / 2;
             gradient.addColorStop(0, 'rgba(0, 0, 0, 0.25)');
@@ -144,24 +652,15 @@
         }
 
         function drawSnow() {
-            for (let flake of snowflakes) {
+            for (const flake of snowflakes) {
                 ctx.beginPath();
                 ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
                 ctx.fill();
-
                 flake.y += flake.speedY;
                 flake.x += flake.speedX + Math.sin(time * 0.02 + flake.radius) * 0.3;
-
-                if (flake.y > height + 5) {
-                    flake.y = -5;
-                    flake.x = Math.random() * width;
-                }
-                if (flake.x > width + 5) {
-                    flake.x = -5;
-                } else if (flake.x < -5) {
-                    flake.x = width + 5;
-                }
+                if (flake.y > height + 5) { flake.y = -5; flake.x = Math.random() * width; }
+                if (flake.x > width + 5) { flake.x = -5; } else if (flake.x < -5) { flake.x = width + 5; }
             }
         }
 
@@ -172,8 +671,527 @@
             drawSnow();
             requestAnimationFrame(animate);
         }
-
         animate();
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            setDoc,
+            deleteDoc,
+            query,
+            orderBy,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBiTdOYbEMcxcFECQcl6aJWTZaei4lmQ3E",
+            authDomain: "pascal-b0d51.firebaseapp.com",
+            projectId: "pascal-b0d51",
+            storageBucket: "pascal-b0d51.firebasestorage.app",
+            messagingSenderId: "216010606072",
+            appId: "1:216010606072:web:faeecf8f2f806ce9c3820d",
+            measurementId: "G-SCN8C392NJ"
+        };
+
+        const ALLOWED_UIDS = [
+            "CLO8jB3eFYcaN9S24K5esNhYYQj2",
+            "HVgGGmskwYfE2uv2tKxyl7PLWz52",
+            "3TKHK0kqj4QzxHfswJ1J2kguLXz1"
+        ];
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const publishedCol = collection(db, "publishedBooks");
+
+        const authStatus = document.getElementById("auth-status");
+        const editorShell = document.getElementById("editor-shell");
+        const docTitleInput = document.getElementById("doc-title");
+        const docCoverInput = document.getElementById("doc-cover-url");
+        const coverPreviewBox = document.getElementById("cover-preview-box");
+        const coverPreviewImg = document.getElementById("cover-preview-img");
+        const pagesTabsList = document.getElementById("pages-tabs-list");
+        const sidebarPlusBtn = document.getElementById("sidebar-plus-btn");
+        const addPageBtn = document.getElementById("add-page-btn");
+        const removePageBtn = document.getElementById("remove-page-btn");
+        const pageBadge = document.getElementById("page-badge");
+        const editorCanvas = document.getElementById("editor-canvas");
+        const paperSheet = document.getElementById("paper-sheet");
+        const pageFormatSelect = document.getElementById("page-format-select");
+        const zoomRange = document.getElementById("zoom-range");
+        const zoomLabel = document.getElementById("zoom-label");
+        const zoomInBtn = document.getElementById("zoom-in-btn");
+        const zoomOutBtn = document.getElementById("zoom-out-btn");
+        const togglePagesBtn = document.getElementById("toggle-pages-btn");
+        const focusBarsBtn = document.getElementById("focus-bars-btn");
+        const soloSheetBtn = document.getElementById("solo-sheet-btn");
+        const toggleFsBtn = document.getElementById("toggle-fs-btn");
+        const workspaceLayout = document.getElementById("workspace-layout");
+        const formatToolbar = document.getElementById("format-toolbar");
+        const bottomActionBar = document.getElementById("bottom-action-bar");
+        const saveAccountBtn = document.getElementById("save-account-btn");
+        const publishBookBtn = document.getElementById("publish-book-btn");
+        const toggleMyDocsBtn = document.getElementById("toggle-my-docs-btn");
+        const closeMyDocsBtn = document.getElementById("close-my-docs-btn");
+        const myDocsDrawer = document.getElementById("my-docs-drawer");
+        const myDocsList = document.getElementById("my-docs-list");
+        const downloadPdfBtn = document.getElementById("download-pdf-btn");
+        const downloadDocBtn = document.getElementById("download-doc-btn");
+        const newDocBtn = document.getElementById("new-doc-btn");
+        const editorStatus = document.getElementById("editor-status");
+        const publishedBooksList = document.getElementById("published-books-list");
+        const bookReaderBox = document.getElementById("book-reader-box");
+        const closeReaderBtn = document.getElementById("close-reader-btn");
+
+        let currentUser = null;
+        let isAuthorized = false;
+        let activeDocId = null;
+        let pages = ["", "", ""];
+        let activePageIndex = 0;
+        let currentZoom = 100;
+        let unsubscribeMyDocs = null;
+
+        function setStatus(msg, isErr = false) {
+            editorStatus.textContent = msg;
+            editorStatus.className = "status-msg " + (isErr ? "msg-err" : "msg-ok");
+        }
+
+        function isSafeHttpUrl(url) {
+            return /^https?:\/\/.+/i.test((url || "").trim());
+        }
+
+        function updateCoverPreview() {
+            const url = docCoverInput.value.trim();
+            if (url && isSafeHttpUrl(url)) {
+                coverPreviewImg.src = url;
+                coverPreviewBox.classList.remove("hidden");
+            } else {
+                coverPreviewImg.src = "";
+                coverPreviewBox.classList.add("hidden");
+            }
+        }
+
+        docCoverInput.addEventListener("input", updateCoverPreview);
+
+        function syncCurrentPageFromCanvas() {
+            pages[activePageIndex] = editorCanvas.innerHTML;
+        }
+
+        function renderPagesTabs() {
+            pagesTabsList.innerHTML = "";
+            pages.forEach((_, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "page-tab-btn" + (idx === activePageIndex ? " active" : "");
+                btn.textContent = `Pagina ${idx + 1}`;
+                btn.addEventListener("click", () => {
+                    syncCurrentPageFromCanvas();
+                    activePageIndex = idx;
+                    loadActivePageIntoCanvas();
+                });
+                pagesTabsList.appendChild(btn);
+            });
+            const fmt = pageFormatSelect.value;
+            pageBadge.textContent = `Pag. ${activePageIndex + 1} • ${fmt}`;
+            coverPreviewBox.classList.toggle("hidden", activePageIndex !== 0 || !isSafeHttpUrl(docCoverInput.value.trim()));
+        }
+
+        function loadActivePageIntoCanvas() {
+            editorCanvas.innerHTML = pages[activePageIndex] || "";
+            renderPagesTabs();
+        }
+
+        function addNewPage() {
+            syncCurrentPageFromCanvas();
+            pages.push("");
+            activePageIndex = pages.length - 1;
+            loadActivePageIntoCanvas();
+        }
+
+        addPageBtn.addEventListener("click", addNewPage);
+        sidebarPlusBtn.addEventListener("click", addNewPage);
+
+        removePageBtn.addEventListener("click", () => {
+            if (pages.length <= 1) {
+                setStatus("Deve restare almeno una pagina.", true);
+                return;
+            }
+            syncCurrentPageFromCanvas();
+            pages.splice(activePageIndex, 1);
+            activePageIndex = Math.max(0, activePageIndex - 1);
+            loadActivePageIntoCanvas();
+        });
+
+        pageFormatSelect.addEventListener("change", () => {
+            const fmt = pageFormatSelect.value;
+            if (fmt === "A4") paperSheet.style.maxWidth = "780px";
+            else if (fmt === "LIBRO") paperSheet.style.maxWidth = "560px";
+            else paperSheet.style.maxWidth = "680px";
+            renderPagesTabs();
+        });
+
+        function applyZoom(val) {
+            currentZoom = Math.min(140, Math.max(70, Number(val) || 100));
+            zoomRange.value = currentZoom;
+            zoomLabel.textContent = `${currentZoom}%`;
+            paperSheet.style.transform = `scale(${currentZoom / 100})`;
+        }
+
+        zoomRange.addEventListener("input", () => applyZoom(zoomRange.value));
+        zoomInBtn.addEventListener("click", () => applyZoom(currentZoom + 10));
+        zoomOutBtn.addEventListener("click", () => applyZoom(currentZoom - 10));
+
+        togglePagesBtn.addEventListener("click", () => {
+            workspaceLayout.classList.toggle("pages-left");
+        });
+
+        let barsCompact = false;
+        focusBarsBtn.addEventListener("click", () => {
+            barsCompact = !barsCompact;
+            formatToolbar.classList.toggle("hidden", barsCompact);
+            bottomActionBar.classList.toggle("hidden", barsCompact);
+        });
+
+        soloSheetBtn.addEventListener("click", () => {
+            const isSolo = formatToolbar.classList.contains("hidden") && !workspaceLayout.classList.contains("pages-left");
+            formatToolbar.classList.toggle("hidden", !isSolo);
+            bottomActionBar.classList.toggle("hidden", !isSolo);
+            workspaceLayout.classList.toggle("pages-left", isSolo);
+        });
+
+        toggleFsBtn.addEventListener("click", () => {
+            editorShell.classList.toggle("fullscreen-mode");
+        });
+
+        document.getElementById("cmd-bold").addEventListener("click", () => document.execCommand("bold"));
+        document.getElementById("cmd-italic").addEventListener("click", () => document.execCommand("italic"));
+        document.getElementById("align-left-btn").addEventListener("click", () => document.execCommand("justifyLeft"));
+        document.getElementById("align-center-btn").addEventListener("click", () => document.execCommand("justifyCenter"));
+
+        document.getElementById("font-family-select").addEventListener("change", (e) => {
+            if (e.target.value !== "inherit") {
+                editorCanvas.style.fontFamily = e.target.value;
+            }
+        });
+
+        document.getElementById("size-preset-select").addEventListener("change", (e) => {
+            const px = Number(e.target.value) || 13;
+            document.getElementById("custom-px-input").value = px;
+            editorCanvas.style.fontSize = `${px}px`;
+        });
+
+        document.getElementById("apply-px-btn").addEventListener("click", () => {
+            const px = Math.min(64, Math.max(10, Number(document.getElementById("custom-px-input").value) || 13));
+            editorCanvas.style.fontSize = `${px}px`;
+        });
+
+        document.getElementById("style-preset-select").addEventListener("change", (e) => {
+            if (e.target.value === "narrative") {
+                editorCanvas.style.lineHeight = "1.75";
+                editorCanvas.style.fontFamily = "Georgia, serif";
+            } else if (e.target.value === "notes") {
+                editorCanvas.style.lineHeight = "1.4";
+                editorCanvas.style.fontFamily = "Consolas, monospace";
+            } else {
+                editorCanvas.style.lineHeight = "1.5";
+                editorCanvas.style.fontFamily = "'Segoe UI', sans-serif";
+            }
+        });
+
+        document.getElementById("text-color-input").addEventListener("input", (e) => {
+            editorCanvas.style.color = e.target.value;
+        });
+
+        document.getElementById("insert-img-box-btn").addEventListener("click", () => {
+            const url = prompt("Inserisci il link dell'immagine (https://...):");
+            if (!url || !isSafeHttpUrl(url.trim())) {
+                setStatus("Link immagine non valido.", true);
+                return;
+            }
+            document.execCommand("insertHTML", false, `<div style="margin:10px 0;"><img src="${url.trim()}" alt="Immagine" style="max-width:100%;border-radius:6px;"></div>`);
+        });
+
+        document.getElementById("insert-callout-btn").addEventListener("click", () => {
+            document.execCommand("insertHTML", false, `<div style="margin:10px 0;padding:10px 12px;border-left:4px solid #2563eb;background:#f3f4f6;border-radius:6px;">Nota / testo volante</div>`);
+        });
+
+        function buildDocumentPayload() {
+            syncCurrentPageFromCanvas();
+            const title = (docTitleInput.value || "").trim() || "Senza titolo";
+            const coverUrl = (docCoverInput.value || "").trim();
+            return {
+                title,
+                coverUrl: isSafeHttpUrl(coverUrl) ? coverUrl : "",
+                pages: [...pages],
+                format: pageFormatSelect.value,
+                authorUid: currentUser.uid,
+                updatedAt: serverTimestamp()
+            };
+        }
+
+        saveAccountBtn.addEventListener("click", async () => {
+            if (!isAuthorized || !currentUser) {
+                setStatus("Solo gli UID autorizzati possono salvare sull'Account.", true);
+                return;
+            }
+            try {
+                const payload = buildDocumentPayload();
+                const userDocsCol = collection(db, "users", currentUser.uid, "documents");
+                if (activeDocId) {
+                    await setDoc(doc(db, "users", currentUser.uid, "documents", activeDocId), payload, { merge: true });
+                } else {
+                    payload.createdAt = serverTimestamp();
+                    const ref = await addDoc(userDocsCol, payload);
+                    activeDocId = ref.id;
+                }
+                setStatus("Salvato sull'Account e sincronizzato.");
+            } catch (err) {
+                setStatus("Errore salvataggio: " + err.message, true);
+            }
+        });
+
+        publishBookBtn.addEventListener("click", async () => {
+            if (!isAuthorized || !currentUser) {
+                setStatus("Solo gli UID autorizzati possono pubblicare libri.", true);
+                return;
+            }
+            try {
+                const payload = buildDocumentPayload();
+                payload.publishedAt = serverTimestamp();
+                await addDoc(publishedCol, payload);
+                setStatus("Libro pubblicato! Ora compare a tutti nella sezione Libri Pubblicati.");
+            } catch (err) {
+                setStatus("Errore pubblicazione: " + err.message, true);
+            }
+        });
+
+        newDocBtn.addEventListener("click", () => {
+            activeDocId = null;
+            docTitleInput.value = "";
+            docCoverInput.value = "";
+            updateCoverPreview();
+            pages = ["", "", ""];
+            activePageIndex = 0;
+            loadActivePageIntoCanvas();
+            setStatus("Nuovo documento pronto.");
+        });
+
+        downloadPdfBtn.addEventListener("click", () => {
+            syncCurrentPageFromCanvas();
+            window.print();
+        });
+
+        downloadDocBtn.addEventListener("click", () => {
+            syncCurrentPageFromCanvas();
+            const title = (docTitleInput.value || "documento").trim();
+            const coverUrl = docCoverInput.value.trim();
+            const coverHtml = isSafeHttpUrl(coverUrl)
+                ? `<div style="margin-bottom:18px;"><img src="${coverUrl}" style="max-width:100%;height:auto;" alt="Copertina"></div>`
+                : "";
+            const bodyPages = pages.map((p, i) => `<div><h3>Pagina ${i + 1}</h3>${p || ""}</div><hr>`).join("");
+            const htmlDoc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title></head><body><h1>${escapeHtml(title)}</h1>${coverHtml}${bodyPages}</body></html>`;
+            const blob = new Blob([htmlDoc], { type: "application/msword" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${title.replace(/[^a-zA-Z0-9_-]/g, "_")}.doc`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        toggleMyDocsBtn.addEventListener("click", () => {
+            myDocsDrawer.classList.toggle("hidden");
+        });
+
+        closeMyDocsBtn.addEventListener("click", () => {
+            myDocsDrawer.classList.add("hidden");
+        });
+
+        function renderMyDocs(docs) {
+            myDocsList.innerHTML = "";
+            if (!docs.length) {
+                myDocsList.innerHTML = '<p style="color:#9ca3af;font-size:0.88rem;">Nessun documento salvato sull\'account.</p>';
+                return;
+            }
+            docs.forEach((d) => {
+                const row = document.createElement("div");
+                row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);";
+
+                const nameSpan = document.createElement("span");
+                nameSpan.textContent = d.title || "Senza titolo";
+
+                const actions = document.createElement("div");
+                actions.style.display = "flex";
+                actions.style.gap = "6px";
+
+                const openBtn = document.createElement("button");
+                openBtn.type = "button";
+                openBtn.className = "btn";
+                openBtn.textContent = "Apri";
+                openBtn.addEventListener("click", () => {
+                    activeDocId = d.id;
+                    docTitleInput.value = d.title || "";
+                    docCoverInput.value = d.coverUrl || "";
+                    updateCoverPreview();
+                    pages = Array.isArray(d.pages) && d.pages.length ? [...d.pages] : [""];
+                    activePageIndex = 0;
+                    if (d.format) pageFormatSelect.value = d.format;
+                    loadActivePageIntoCanvas();
+                    myDocsDrawer.classList.add("hidden");
+                    setStatus(`Documento "${nameSpan.textContent}" caricato dall'account.`);
+                });
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "btn btn-danger";
+                delBtn.textContent = "Elimina";
+                delBtn.addEventListener("click", async () => {
+                    if (!confirm("Eliminare questo documento dall'account?")) return;
+                    await deleteDoc(doc(db, "users", currentUser.uid, "documents", d.id));
+                });
+
+                actions.appendChild(openBtn);
+                actions.appendChild(delBtn);
+                row.appendChild(nameSpan);
+                row.appendChild(actions);
+                myDocsList.appendChild(row);
+            });
+        }
+
+        function escapeHtml(str) {
+            return (str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function openPublishedBook(book) {
+            bookReaderBox.classList.remove("hidden");
+            document.getElementById("reader-title").textContent = book.title || "Senza titolo";
+
+            const readerCover = document.getElementById("reader-cover");
+            if (book.coverUrl && isSafeHttpUrl(book.coverUrl)) {
+                readerCover.innerHTML = `<img src="${escapeHtml(book.coverUrl)}" alt="Copertina" style="max-height:280px;">`;
+                readerCover.classList.remove("hidden");
+            } else {
+                readerCover.innerHTML = "";
+                readerCover.classList.add("hidden");
+            }
+
+            const pagesContainer = document.getElementById("reader-pages");
+            const bookPages = Array.isArray(book.pages) && book.pages.length ? book.pages : [""];
+            pagesContainer.innerHTML = bookPages.map((htmlPage, idx) => `
+                <div style="border-top:1px solid #e5e7eb;padding-top:14px;">
+                    <div style="font-size:0.78rem;color:#6b7280;margin-bottom:6px;font-weight:600;">Pagina ${idx + 1}</div>
+                    <div>${htmlPage || ""}</div>
+                </div>
+            `).join("");
+
+            bookReaderBox.scrollIntoView({ behavior: "smooth" });
+        }
+
+        closeReaderBtn.addEventListener("click", () => {
+            bookReaderBox.classList.add("hidden");
+        });
+
+        function renderPublishedBooks(books) {
+            publishedBooksList.innerHTML = "";
+            if (!books.length) {
+                publishedBooksList.innerHTML = '<p style="color:rgba(255,255,255,0.7);">Nessun libro pubblicato al momento.</p>';
+                return;
+            }
+
+            books.forEach((book) => {
+                const card = document.createElement("article");
+                card.className = "book-card";
+
+                if (book.coverUrl && isSafeHttpUrl(book.coverUrl)) {
+                    const img = document.createElement("img");
+                    img.src = book.coverUrl;
+                    img.alt = book.title || "Copertina libro";
+                    img.className = "book-cover";
+                    img.loading = "lazy";
+                    card.appendChild(img);
+                }
+
+                const body = document.createElement("div");
+                body.className = "book-body";
+
+                const titleEl = document.createElement("h3");
+                titleEl.style.fontSize = "1.05rem";
+                titleEl.textContent = book.title || "Senza titolo";
+
+                const btns = document.createElement("div");
+                btns.style.display = "flex";
+                btns.style.gap = "8px";
+                btns.style.flexWrap = "wrap";
+
+                const readBtn = document.createElement("button");
+                readBtn.type = "button";
+                readBtn.className = "btn";
+                readBtn.textContent = "Leggi libro";
+                readBtn.addEventListener("click", () => openPublishedBook(book));
+                btns.appendChild(readBtn);
+
+                if (isAuthorized) {
+                    const delPubBtn = document.createElement("button");
+                    delPubBtn.type = "button";
+                    delPubBtn.className = "btn btn-danger";
+                    delPubBtn.textContent = "Rimuovi";
+                    delPubBtn.addEventListener("click", async () => {
+                        if (!confirm("Rimuovere questo libro dalla bacheca pubblica?")) return;
+                        await deleteDoc(doc(db, "publishedBooks", book.id));
+                    });
+                    btns.appendChild(delPubBtn);
+                }
+
+                body.appendChild(titleEl);
+                body.appendChild(btns);
+                card.appendChild(body);
+                publishedBooksList.appendChild(card);
+            });
+        }
+
+        onSnapshot(query(publishedCol, orderBy("publishedAt", "desc")), (snap) => {
+            const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderPublishedBooks(list);
+        }, (err) => {
+            publishedBooksList.innerHTML = `<p class="msg-err">Errore caricamento libri: ${escapeHtml(err.message)}</p>`;
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            isAuthorized = Boolean(user && ALLOWED_UIDS.includes(user.uid));
+
+            if (unsubscribeMyDocs) {
+                unsubscribeMyDocs();
+                unsubscribeMyDocs = null;
+            }
+
+            if (isAuthorized) {
+                authStatus.textContent = `Account Editore (${user.uid.slice(0, 8)}...)`;
+                editorShell.classList.remove("hidden");
+                renderPagesTabs();
+
+                const qDocs = query(collection(db, "users", user.uid, "documents"), orderBy("updatedAt", "desc"));
+                unsubscribeMyDocs = onSnapshot(qDocs, (snap) => {
+                    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderMyDocs(list);
+                });
+            } else {
+                authStatus.textContent = user ? "Solo lettura libri pubblici" : "Ospite (solo lettura libri pubblici)";
+                editorShell.classList.add("hidden");
+                myDocsDrawer.classList.add("hidden");
+            }
+        });
     </script>
 </body>
 </html>
