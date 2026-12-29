@@ -409,7 +409,6 @@
             gap: 10px;
         }
 
-        /* Modal Anteprima / Lettura in stile foglio leggibile */
         .reader-overlay {
             position: fixed;
             inset: 0;
@@ -535,6 +534,25 @@
         .msg-ok { color: #22c55e; }
         .msg-err { color: #f87171; }
         .hidden { display: none !important; }
+
+        @media print {
+            body { background: #ffffff !important; }
+            #bg-canvas, .top-bar, .fs-top-bar, .toolbar-panel, .pages-sidebar, .bottom-bar, .docs-drawer, #published-books-section, .meta-row, .reader-overlay {
+                display: none !important;
+            }
+            .page-container, .black-box, .editor-shell, .workspace-layout, .sheet-stage {
+                margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+            }
+            .paper-sheet {
+                box-shadow: none !important;
+                max-width: none !important;
+                transform: none !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -682,7 +700,6 @@
         </div>
     </div>
 
-    <!-- Modal Lettura / Anteprima Leggibile -->
     <div id="reader-overlay" class="reader-overlay hidden" role="dialog" aria-modal="true">
         <div class="reader-topbar">
             <div class="reader-meta">
@@ -883,6 +900,27 @@
             return /^https?:\/\/.+/i.test((url || "").trim());
         }
 
+        function escapeHtml(str) {
+            return (str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function normalizePagesArray(rawPages) {
+            if (!Array.isArray(rawPages) || rawPages.length === 0) return [""];
+            return rawPages.map((p) => {
+                if (typeof p === "string") return p;
+                if (p && typeof p === "object") {
+                    if (typeof p.html === "string") return p.html;
+                    if (typeof p.content === "string") return p.content;
+                    if (typeof p.text === "string") return escapeHtml(p.text).replace(/\n/g, "<br>");
+                }
+                return "";
+            });
+        }
+
         function updateCoverPreview() {
             const url = docCoverInput.value.trim();
             if (url && isSafeHttpUrl(url)) {
@@ -898,6 +936,10 @@
         function syncCurrentPageFromCanvas() {
             pages[activePageIndex] = editorCanvas.innerHTML;
         }
+
+        editorCanvas.addEventListener("input", () => {
+            pages[activePageIndex] = editorCanvas.innerHTML;
+        });
 
         function renderPagesTabs() {
             pagesTabsList.innerHTML = "";
@@ -1024,20 +1066,23 @@
                 return;
             }
             document.execCommand("insertHTML", false, `<div style="margin:10px 0;"><img src="${url.trim()}" alt="Immagine" style="max-width:100%;border-radius:6px;"></div>`);
+            syncCurrentPageFromCanvas();
         });
 
         document.getElementById("insert-callout-btn").addEventListener("click", () => {
             document.execCommand("insertHTML", false, `<div style="margin:10px 0;padding:10px 12px;border-left:4px solid #2563eb;background:#f3f4f6;border-radius:6px;">Nota / testo volante</div>`);
+            syncCurrentPageFromCanvas();
         });
 
         function buildDocumentPayload() {
             syncCurrentPageFromCanvas();
             const title = (docTitleInput.value || "").trim() || "Senza titolo";
             const coverUrl = (docCoverInput.value || "").trim();
+            const safePages = normalizePagesArray(pages);
             return {
                 title,
                 coverUrl: isSafeHttpUrl(coverUrl) ? coverUrl : "",
-                pages: [...pages],
+                pages: safePages,
                 format: pageFormatSelect.value,
                 authorUid: currentUser ? currentUser.uid : "",
                 updatedAt: serverTimestamp()
@@ -1073,6 +1118,7 @@
             try {
                 await addDoc(publishedCol, {
                     ...payload,
+                    pages: normalizePagesArray(payload.pages),
                     publishedAt: serverTimestamp()
                 });
                 setStatus("Libro pubblicato! Ora compare a tutti nella sezione Libri Pubblicati.");
@@ -1087,7 +1133,6 @@
             activeDocId = null;
             docTitleInput.value = "";
             docCoverInput.value = "";
-            updateCoverPreview();
             pages = ["", "", ""];
             activePageIndex = 0;
             loadActivePageIntoCanvas();
@@ -1122,8 +1167,9 @@
 
         function renderReader() {
             if (!readerBook) return;
-            const bookPages = Array.isArray(readerBook.pages) && readerBook.pages.length ? readerBook.pages : [""];
+            const bookPages = normalizePagesArray(readerBook.pages);
             const fmt = readerBook.format || "A4";
+            readerPageIndex = Math.min(Math.max(0, readerPageIndex), bookPages.length - 1);
             readerTitle.textContent = readerBook.title || "Senza titolo";
             readerMetaInfo.textContent = `${bookPages.length} ${bookPages.length === 1 ? "pagina" : "pagine"} • Formato ${fmt}`;
             readerPublishBtn.classList.toggle("hidden", !isAuthorized);
@@ -1165,7 +1211,10 @@
         }
 
         function openReader(book, startPage = 0, spread = 2) {
-            readerBook = book;
+            readerBook = {
+                ...book,
+                pages: normalizePagesArray(book.pages)
+            };
             readerPageIndex = Math.max(0, startPage);
             readerSpread = spread;
             readerOverlay.classList.remove("hidden");
@@ -1192,7 +1241,7 @@
             await publishPayload({
                 title: readerBook.title || "Senza titolo",
                 coverUrl: readerBook.coverUrl || "",
-                pages: Array.isArray(readerBook.pages) ? readerBook.pages : [""],
+                pages: normalizePagesArray(readerBook.pages),
                 format: readerBook.format || "A4",
                 authorUid: currentUser.uid
             });
@@ -1225,9 +1274,12 @@
                     activeDocId = d.id;
                     docTitleInput.value = d.title || "";
                     docCoverInput.value = d.coverUrl || "";
-                    pages = Array.isArray(d.pages) && d.pages.length ? [...d.pages] : [""];
+                    pages = normalizePagesArray(d.pages);
                     activePageIndex = 0;
-                    if (d.format) pageFormatSelect.value = d.format;
+                    if (d.format) {
+                        pageFormatSelect.value = d.format;
+                        pageFormatSelect.dispatchEvent(new Event("change"));
+                    }
                     loadActivePageIntoCanvas();
                     myDocsDrawer.classList.add("hidden");
                     setStatus(`Documento "${nameSpan.textContent}" caricato dall'account.`);
@@ -1248,14 +1300,6 @@
                 row.appendChild(actions);
                 myDocsList.appendChild(row);
             });
-        }
-
-        function escapeHtml(str) {
-            return (str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
         }
 
         function renderPublishedBooks(books) {
@@ -1335,7 +1379,7 @@
             if (isAuthorized) {
                 authStatus.textContent = `Account Editore (${user.uid.slice(0, 8)}...)`;
                 editorShell.classList.remove("hidden");
-                renderPagesTabs();
+                loadActivePageIntoCanvas();
 
                 const qDocs = query(collection(db, "users", user.uid, "documents"), orderBy("updatedAt", "desc"));
                 unsubscribeMyDocs = onSnapshot(qDocs, (snap) => {
