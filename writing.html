@@ -253,10 +253,6 @@
             margin-bottom: 14px;
         }
 
-        .workspace-layout.pages-left {
-            grid-template-columns: 180px 1fr;
-        }
-
         .workspace-layout:not(.pages-left) {
             grid-template-columns: 1fr;
         }
@@ -343,7 +339,7 @@
 
         .cover-banner img {
             max-width: 100%;
-            max-height: 210px;
+            max-height: 220px;
             object-fit: cover;
             border-radius: 6px;
             display: block;
@@ -413,12 +409,121 @@
             gap: 10px;
         }
 
-        .book-reader-box {
-            margin-top: 16px;
+        /* Modal Anteprima / Lettura in stile foglio leggibile */
+        .reader-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9800;
+            background: #0b0f14;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .reader-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            background: #131920;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .reader-meta {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .reader-meta h3 {
+            font-size: 1.15rem;
+            color: #ffffff;
+        }
+
+        .reader-meta span {
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        .reader-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-mode-active {
+            background-color: #2563eb;
+            border-color: #60a5fa;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-close-red {
+            background-color: rgba(127, 29, 29, 0.45);
+            border-color: #ef4444;
+            color: #fecaca;
+        }
+
+        .btn-close-red:hover {
+            background-color: #dc2626;
+            border-color: #f87171;
+            color: #ffffff;
+        }
+
+        .reader-body {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 185px 1fr;
+            gap: 16px;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 780px) {
+            .reader-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .reader-sidebar {
+            background: #131920;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-self: start;
+        }
+
+        .reader-sheets-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 20px;
+            padding-bottom: 32px;
+        }
+
+        .reader-sheet {
+            width: 100%;
+            max-width: 680px;
+            min-height: 460px;
             background: #ffffff;
             color: #111827;
-            border-radius: 10px;
-            padding: 24px;
+            border-radius: 8px;
+            padding: 28px 32px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
+            line-height: 1.65;
+            font-size: 15px;
+        }
+
+        .reader-sheets-wrap.two-pages .reader-sheet {
+            max-width: 540px;
         }
 
         .status-msg {
@@ -430,25 +535,6 @@
         .msg-ok { color: #22c55e; }
         .msg-err { color: #f87171; }
         .hidden { display: none !important; }
-
-        @media print {
-            body { background: #ffffff !important; }
-            #bg-canvas, .top-bar, .fs-top-bar, .toolbar-panel, .pages-sidebar, .bottom-bar, .docs-drawer, #published-books-section, .meta-row {
-                display: none !important;
-            }
-            .page-container, .black-box, .editor-shell, .workspace-layout, .sheet-stage {
-                margin: 0 !important;
-                padding: 0 !important;
-                border: none !important;
-                box-shadow: none !important;
-                background: #ffffff !important;
-            }
-            .paper-sheet {
-                box-shadow: none !important;
-                max-width: none !important;
-                transform: none !important;
-            }
-        }
     </style>
 </head>
 <body>
@@ -501,6 +587,7 @@
             <div id="format-toolbar" class="toolbar-panel">
                 <div class="toolbar-row">
                     <button type="button" id="mode-text-btn" class="btn btn-accent">✎ Testo</button>
+                    <button type="button" id="open-preview-btn" class="btn">👁 Anteprima</button>
                     <button type="button" id="insert-img-box-btn" class="btn">🖼 Box Immagine</button>
                     <button type="button" id="insert-callout-btn" class="btn">💬 Testo volante</button>
                     <button type="button" id="add-page-btn" class="btn">+ Nuova pagina</button>
@@ -592,15 +679,31 @@
             <div id="published-books-list" class="published-grid">
                 <p style="color:rgba(255,255,255,0.7);">Caricamento libri...</p>
             </div>
+        </div>
+    </div>
 
-            <div id="book-reader-box" class="book-reader-box hidden">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; border-bottom:1px solid #e5e7eb; padding-bottom:10px;">
-                    <h3 id="reader-title" style="font-size:1.3rem;"></h3>
-                    <button type="button" id="close-reader-btn" class="btn" style="color:#111827; border-color:#9ca3af;">Chiudi lettura</button>
-                </div>
-                <div id="reader-cover" class="cover-banner hidden"></div>
-                <div id="reader-pages" style="display:flex; flex-direction:column; gap:18px; line-height:1.55;"></div>
+    <!-- Modal Lettura / Anteprima Leggibile -->
+    <div id="reader-overlay" class="reader-overlay hidden" role="dialog" aria-modal="true">
+        <div class="reader-topbar">
+            <div class="reader-meta">
+                <h3 id="reader-title">Titolo</h3>
+                <span id="reader-meta-info">1 pagina • Formato A4</span>
             </div>
+            <div class="reader-actions">
+                <button type="button" id="reader-1p-btn" class="btn btn-mode-active">1 pagina</button>
+                <button type="button" id="reader-2p-btn" class="btn">2 pagine</button>
+                <button type="button" id="reader-publish-btn" class="btn btn-publish">Pubblica</button>
+                <button type="button" id="reader-close-btn" class="btn btn-close-red">✕ Chiudi</button>
+            </div>
+        </div>
+
+        <div class="reader-body">
+            <aside class="reader-sidebar">
+                <div style="font-size:0.78rem; letter-spacing:0.6px; color:#9ca3af; font-weight:600;">PAGINE</div>
+                <div id="reader-pages-nav" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </aside>
+
+            <div id="reader-sheets-wrap" class="reader-sheets-wrap"></div>
         </div>
     </div>
 
@@ -733,6 +836,7 @@
         const focusBarsBtn = document.getElementById("focus-bars-btn");
         const soloSheetBtn = document.getElementById("solo-sheet-btn");
         const toggleFsBtn = document.getElementById("toggle-fs-btn");
+        const openPreviewBtn = document.getElementById("open-preview-btn");
         const workspaceLayout = document.getElementById("workspace-layout");
         const formatToolbar = document.getElementById("format-toolbar");
         const bottomActionBar = document.getElementById("bottom-action-bar");
@@ -747,8 +851,16 @@
         const newDocBtn = document.getElementById("new-doc-btn");
         const editorStatus = document.getElementById("editor-status");
         const publishedBooksList = document.getElementById("published-books-list");
-        const bookReaderBox = document.getElementById("book-reader-box");
-        const closeReaderBtn = document.getElementById("close-reader-btn");
+
+        const readerOverlay = document.getElementById("reader-overlay");
+        const readerTitle = document.getElementById("reader-title");
+        const readerMetaInfo = document.getElementById("reader-meta-info");
+        const readerPagesNav = document.getElementById("reader-pages-nav");
+        const readerSheetsWrap = document.getElementById("reader-sheets-wrap");
+        const reader1pBtn = document.getElementById("reader-1p-btn");
+        const reader2pBtn = document.getElementById("reader-2p-btn");
+        const readerPublishBtn = document.getElementById("reader-publish-btn");
+        const readerCloseBtn = document.getElementById("reader-close-btn");
 
         let currentUser = null;
         let isAuthorized = false;
@@ -757,6 +869,10 @@
         let activePageIndex = 0;
         let currentZoom = 100;
         let unsubscribeMyDocs = null;
+
+        let readerBook = null;
+        let readerSpread = 2;
+        let readerPageIndex = 0;
 
         function setStatus(msg, isErr = false) {
             editorStatus.textContent = msg;
@@ -771,11 +887,10 @@
             const url = docCoverInput.value.trim();
             if (url && isSafeHttpUrl(url)) {
                 coverPreviewImg.src = url;
-                coverPreviewBox.classList.remove("hidden");
             } else {
                 coverPreviewImg.src = "";
-                coverPreviewBox.classList.add("hidden");
             }
+            coverPreviewBox.classList.toggle("hidden", activePageIndex !== 0 || !isSafeHttpUrl(url));
         }
 
         docCoverInput.addEventListener("input", updateCoverPreview);
@@ -798,9 +913,8 @@
                 });
                 pagesTabsList.appendChild(btn);
             });
-            const fmt = pageFormatSelect.value;
-            pageBadge.textContent = `Pag. ${activePageIndex + 1} • ${fmt}`;
-            coverPreviewBox.classList.toggle("hidden", activePageIndex !== 0 || !isSafeHttpUrl(docCoverInput.value.trim()));
+            pageBadge.textContent = `Pag. ${activePageIndex + 1} • ${pageFormatSelect.value}`;
+            updateCoverPreview();
         }
 
         function loadActivePageIntoCanvas() {
@@ -848,9 +962,7 @@
         zoomInBtn.addEventListener("click", () => applyZoom(currentZoom + 10));
         zoomOutBtn.addEventListener("click", () => applyZoom(currentZoom - 10));
 
-        togglePagesBtn.addEventListener("click", () => {
-            workspaceLayout.classList.toggle("pages-left");
-        });
+        togglePagesBtn.addEventListener("click", () => workspaceLayout.classList.toggle("pages-left"));
 
         let barsCompact = false;
         focusBarsBtn.addEventListener("click", () => {
@@ -866,9 +978,7 @@
             workspaceLayout.classList.toggle("pages-left", isSolo);
         });
 
-        toggleFsBtn.addEventListener("click", () => {
-            editorShell.classList.toggle("fullscreen-mode");
-        });
+        toggleFsBtn.addEventListener("click", () => editorShell.classList.toggle("fullscreen-mode"));
 
         document.getElementById("cmd-bold").addEventListener("click", () => document.execCommand("bold"));
         document.getElementById("cmd-italic").addEventListener("click", () => document.execCommand("italic"));
@@ -876,9 +986,7 @@
         document.getElementById("align-center-btn").addEventListener("click", () => document.execCommand("justifyCenter"));
 
         document.getElementById("font-family-select").addEventListener("change", (e) => {
-            if (e.target.value !== "inherit") {
-                editorCanvas.style.fontFamily = e.target.value;
-            }
+            if (e.target.value !== "inherit") editorCanvas.style.fontFamily = e.target.value;
         });
 
         document.getElementById("size-preset-select").addEventListener("change", (e) => {
@@ -931,7 +1039,7 @@
                 coverUrl: isSafeHttpUrl(coverUrl) ? coverUrl : "",
                 pages: [...pages],
                 format: pageFormatSelect.value,
-                authorUid: currentUser.uid,
+                authorUid: currentUser ? currentUser.uid : "",
                 updatedAt: serverTimestamp()
             };
         }
@@ -957,20 +1065,23 @@
             }
         });
 
-        publishBookBtn.addEventListener("click", async () => {
+        async function publishPayload(payload) {
             if (!isAuthorized || !currentUser) {
                 setStatus("Solo gli UID autorizzati possono pubblicare libri.", true);
                 return;
             }
             try {
-                const payload = buildDocumentPayload();
-                payload.publishedAt = serverTimestamp();
-                await addDoc(publishedCol, payload);
+                await addDoc(publishedCol, {
+                    ...payload,
+                    publishedAt: serverTimestamp()
+                });
                 setStatus("Libro pubblicato! Ora compare a tutti nella sezione Libri Pubblicati.");
             } catch (err) {
                 setStatus("Errore pubblicazione: " + err.message, true);
             }
-        });
+        }
+
+        publishBookBtn.addEventListener("click", () => publishPayload(buildDocumentPayload()));
 
         newDocBtn.addEventListener("click", () => {
             activeDocId = null;
@@ -1006,13 +1117,88 @@
             URL.revokeObjectURL(url);
         });
 
-        toggleMyDocsBtn.addEventListener("click", () => {
-            myDocsDrawer.classList.toggle("hidden");
+        toggleMyDocsBtn.addEventListener("click", () => myDocsDrawer.classList.toggle("hidden"));
+        closeMyDocsBtn.addEventListener("click", () => myDocsDrawer.classList.add("hidden"));
+
+        function renderReader() {
+            if (!readerBook) return;
+            const bookPages = Array.isArray(readerBook.pages) && readerBook.pages.length ? readerBook.pages : [""];
+            const fmt = readerBook.format || "A4";
+            readerTitle.textContent = readerBook.title || "Senza titolo";
+            readerMetaInfo.textContent = `${bookPages.length} ${bookPages.length === 1 ? "pagina" : "pagine"} • Formato ${fmt}`;
+            readerPublishBtn.classList.toggle("hidden", !isAuthorized);
+
+            readerPagesNav.innerHTML = "";
+            bookPages.forEach((_, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "page-tab-btn" + (idx === readerPageIndex ? " active" : "");
+                btn.textContent = `Pagina ${idx + 1}`;
+                btn.addEventListener("click", () => {
+                    readerPageIndex = idx;
+                    renderReader();
+                });
+                readerPagesNav.appendChild(btn);
+            });
+
+            reader1pBtn.classList.toggle("btn-mode-active", readerSpread === 1);
+            reader2pBtn.classList.toggle("btn-mode-active", readerSpread === 2);
+            readerSheetsWrap.classList.toggle("two-pages", readerSpread === 2);
+
+            const indices = readerSpread === 2
+                ? [readerPageIndex, readerPageIndex + 1].filter((i) => i < bookPages.length)
+                : [readerPageIndex];
+
+            readerSheetsWrap.innerHTML = indices.map((idx) => {
+                const showCover = idx === 0 && readerBook.coverUrl && isSafeHttpUrl(readerBook.coverUrl);
+                const coverBlock = showCover
+                    ? `<div class="cover-banner"><img src="${escapeHtml(readerBook.coverUrl)}" alt="Copertina" style="max-height:240px;"></div>`
+                    : "";
+                return `
+                    <div class="reader-sheet">
+                        <div style="font-size:0.78rem;color:#6b7280;margin-bottom:10px;font-weight:600;">Pagina ${idx + 1}</div>
+                        ${coverBlock}
+                        <div>${bookPages[idx] || ""}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function openReader(book, startPage = 0, spread = 2) {
+            readerBook = book;
+            readerPageIndex = Math.max(0, startPage);
+            readerSpread = spread;
+            readerOverlay.classList.remove("hidden");
+            renderReader();
+        }
+
+        openPreviewBtn.addEventListener("click", () => {
+            const draft = buildDocumentPayload();
+            openReader(draft, activePageIndex, 2);
         });
 
-        closeMyDocsBtn.addEventListener("click", () => {
-            myDocsDrawer.classList.add("hidden");
+        reader1pBtn.addEventListener("click", () => {
+            readerSpread = 1;
+            renderReader();
         });
+
+        reader2pBtn.addEventListener("click", () => {
+            readerSpread = 2;
+            renderReader();
+        });
+
+        readerPublishBtn.addEventListener("click", async () => {
+            if (!readerBook || !isAuthorized) return;
+            await publishPayload({
+                title: readerBook.title || "Senza titolo",
+                coverUrl: readerBook.coverUrl || "",
+                pages: Array.isArray(readerBook.pages) ? readerBook.pages : [""],
+                format: readerBook.format || "A4",
+                authorUid: currentUser.uid
+            });
+        });
+
+        readerCloseBtn.addEventListener("click", () => readerOverlay.classList.add("hidden"));
 
         function renderMyDocs(docs) {
             myDocsList.innerHTML = "";
@@ -1039,7 +1225,6 @@
                     activeDocId = d.id;
                     docTitleInput.value = d.title || "";
                     docCoverInput.value = d.coverUrl || "";
-                    updateCoverPreview();
                     pages = Array.isArray(d.pages) && d.pages.length ? [...d.pages] : [""];
                     activePageIndex = 0;
                     if (d.format) pageFormatSelect.value = d.format;
@@ -1072,35 +1257,6 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;");
         }
-
-        function openPublishedBook(book) {
-            bookReaderBox.classList.remove("hidden");
-            document.getElementById("reader-title").textContent = book.title || "Senza titolo";
-
-            const readerCover = document.getElementById("reader-cover");
-            if (book.coverUrl && isSafeHttpUrl(book.coverUrl)) {
-                readerCover.innerHTML = `<img src="${escapeHtml(book.coverUrl)}" alt="Copertina" style="max-height:280px;">`;
-                readerCover.classList.remove("hidden");
-            } else {
-                readerCover.innerHTML = "";
-                readerCover.classList.add("hidden");
-            }
-
-            const pagesContainer = document.getElementById("reader-pages");
-            const bookPages = Array.isArray(book.pages) && book.pages.length ? book.pages : [""];
-            pagesContainer.innerHTML = bookPages.map((htmlPage, idx) => `
-                <div style="border-top:1px solid #e5e7eb;padding-top:14px;">
-                    <div style="font-size:0.78rem;color:#6b7280;margin-bottom:6px;font-weight:600;">Pagina ${idx + 1}</div>
-                    <div>${htmlPage || ""}</div>
-                </div>
-            `).join("");
-
-            bookReaderBox.scrollIntoView({ behavior: "smooth" });
-        }
-
-        closeReaderBtn.addEventListener("click", () => {
-            bookReaderBox.classList.add("hidden");
-        });
 
         function renderPublishedBooks(books) {
             publishedBooksList.innerHTML = "";
@@ -1138,7 +1294,7 @@
                 readBtn.type = "button";
                 readBtn.className = "btn";
                 readBtn.textContent = "Leggi libro";
-                readBtn.addEventListener("click", () => openPublishedBook(book));
+                readBtn.addEventListener("click", () => openReader(book, 0, 2));
                 btns.appendChild(readBtn);
 
                 if (isAuthorized) {
